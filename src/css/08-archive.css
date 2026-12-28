@@ -45,6 +45,9 @@
   outline: none;
 }
 .cs-archive__tuile:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+/* Avant l'entree en masque (08-archive.js) : tout est cache, le temps que
+   chaque tuile visible recoive son animation et son delai. */
+.cs-archive[data-entree="avant"] .cs-archive__tuile { clip-path: inset(0 0 100% 0); }
 
 /* L'opacite est sur l'image, pas sur la tuile : le transform de position
    (sur la tuile) et le fondu ne partagent aucune propriete. */

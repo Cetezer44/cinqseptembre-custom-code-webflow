@@ -171,6 +171,14 @@ CS.config = {
     echelleMax: 1.35,              // tres grand ecran
     melange: 7,                    // decalage d'une rangee a l'autre dans l'ordre des references
 
+    /* Entree : les tuiles visibles se devoilent en masque, chacune a son delai */
+    entree: {
+      actif: true,
+      duree: 1000,                 // ms — devoilement d'une tuile
+      cascade: 700,                // ms — retard d'une tuile du bas de l'ecran sur une tuile du haut
+      hasard: 500                  // ms — decalage tire au hasard, propre a chaque tuile
+    },
+
     souplesse: 0.1,                // lissage (molette, elan)
     vitesse: 1,                    // molette
     elan: 260,                     // ms de vitesse conservee au relachement
@@ -1510,6 +1518,29 @@ CS.module('archive', CS.config.archive.pages, function (ctx) {
   function relancer() { if (!anime) { anime = true; requestAnimationFrame(boucle); } }
 
   mesurer();
+
+  /* ---- Entree des images en masque ----
+     A l'arrivee, chaque tuile visible se devoile de haut en bas, avec son
+     propre delai : les rangees du haut partent d'abord, et un decalage tire
+     au hasard evite que les tuiles d'une meme rangee s'ouvrent ensemble.
+     Les tuiles sont masquees des leur creation (data-entree), pour qu'aucune
+     n'apparaisse avant son tour. */
+  var EN = A.entree;
+  if (EN && EN.actif && !CS.reduit() && racine.animate) {
+    racine.dataset.entree = 'avant';
+    requestAnimationFrame(function () {
+      if (!vivant) return;
+      var vh = window.innerHeight, vw = window.innerWidth;
+      tuiles.forEach(function (t) {
+        var r = t.getBoundingClientRect();
+        if (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) return;
+        var delai = Math.max(0, r.top / vh) * EN.cascade + Math.random() * EN.hasard;
+        t.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+          { duration: EN.duree, delay: delai, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'backwards' });
+      });
+      delete racine.dataset.entree;
+    });
+  }
 
   /* Flottement a la souris — fige pendant le focus, pour que l'image agrandie
      retrouve sa case la ou elle l'a quittee. */
