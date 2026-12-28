@@ -2,9 +2,9 @@
    La structure est dans le Designer : .cs-projet-hero (image, titre, credits),
    puis la description et le Rich Text des photos. Ce module ajoute :
 
-   1. l'entree du haut de page — l'image se devoile en masque, sauf si elle
-      vient d'arriver en volant depuis la mosaique (09-barba.js) ; le titre et
-      les credits montent ensuite ;
+   1. l'entree du haut de page — l'image principale se devoile en masque, le
+      titre et les credits montent ensuite, puis l'image d'introduction se
+      devoile a son tour (08b-projet.css) ;
    2. le devoilement des blocs de photos du Rich Text, au defilement ;
    3. un leger glissement des images dans leur cadre pendant le defilement.
 
@@ -17,7 +17,7 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
   /* ---- 1. Haut de page ---- */
   var hero = page.querySelector(P.hero);
   if (hero && !reduit) {
-    hero.setAttribute('data-entree', CS.arriveeParImage ? 'vol' : 'masque');
+    hero.setAttribute('data-entree', 'masque');
     void hero.offsetWidth;
     hero.classList.add('est-entre');
   }

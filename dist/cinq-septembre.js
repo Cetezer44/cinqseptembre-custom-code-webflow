@@ -216,7 +216,6 @@ CS.config = {
   projet: {
     pages: ['projet'],
     hero: '.cs-projet-hero',
-    image: '.cs-projet-hero__image',           // cadre d'arrivee de l'image qui s'envole
     blocs: '.rt-composants-photos .composant-photo',   // blocs de photos devoiles au defilement
     seuil: 0.12,                   // part du bloc visible avant qu'il se devoile
     decalage: 140,                 // ms — ecart entre deux images d'un meme bloc
@@ -242,9 +241,10 @@ CS.config = {
        la barre de navigation (01-base.css), pour qu'ils bougent ensemble. */
     rideau: 900,                   // ms
     logo: 200,                     // ms — le logo central de l'accueil s'efface avant le rideau
-    /* Vers une page projet : l'image cliquee s'envole de sa place dans la
-       mosaique (ou la liste) jusqu'a sa place en haut de la page projet. */
-    vol: 900,                      // ms — trajet de l'image
+    /* Vers une page projet, depuis l'accueil ou la page Projets : toutes les
+       images a l'ecran disparaissent sous un masque qui descend, l'une apres
+       l'autre ; la page projet s'installe ensuite. */
+    masque: { duree: 750, decalage: 80 },   // ms — une image ; ecart entre deux images
     exclure: []                    // expressions regulieres de chemins a charger sans transition
   }
 };
@@ -992,16 +992,6 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
     deplace = 0;
   }, true);
 
-  /* Clic sur un projet : on retient d'ou part l'image, pour la transition
-     vers la page projet (09-barba.js). */
-  ctx.ecoute(racine, 'click', function (e) {
-    if (e.defaultPrevented) return;
-    var a = e.target.closest ? e.target.closest('.cs-collage__case') : null;
-    if (!a) return;
-    var r = a.getBoundingClientRect();
-    CS.origineProjet = { x: r.left, y: r.top, w: r.width, h: r.height, src: a._src, quand: Date.now() };
-  });
-
   ctx.ecoute(window, 'keydown', function (e) {
     if (!CS.collage || !CS.collage.actif) return;
     var pas = { ArrowUp: -120, ArrowDown: 120, PageUp: -600, PageDown: 600 }[e.key];
@@ -1085,7 +1075,12 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
 
   /* Expose aux autres modules (vue liste de la page Projets).
      actif = false quand une autre vue a la main : le clavier ne pilote plus la grille. */
-  CS.collage = { actif: true, racine: racine, projets: projets };
+  CS.collage = {
+    actif: true, racine: racine, projets: projets,
+    /* Avant une sortie en masque (09-barba.js) : le calque WebGL se tait et
+       rend la main aux <img>, que l'on peut alors masquer une a une. */
+    figer: function () { entreeEnCours = true; liberer(); demanderRendu(); }
+  };
 });
 
 /* ---------- 06-liste.js ---------- */
@@ -1285,15 +1280,6 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
     deplace = 0;
   }, true);
   ctx.ecoute(racine, 'dragstart', function (e) { e.preventDefault(); });
-
-  /* Clic sur une carte : on retient d'ou part l'image (transition vers la page projet) */
-  ctx.ecoute(racine, 'click', function (e) {
-    if (e.defaultPrevented) return;
-    var carte = e.target.closest ? e.target.closest('.cs-liste__carte') : null;
-    if (!carte) return;
-    var r = carte.querySelector('.cs-liste__cadre').getBoundingClientRect();
-    CS.origineProjet = { x: r.left, y: r.top, w: r.width, h: r.height, src: carte.querySelector('img').currentSrc || carte.querySelector('img').src, quand: Date.now() };
-  });
 
   ctx.ecoute(window, 'keydown', function (e) {
     if (vue !== 'liste') return;
@@ -1716,9 +1702,9 @@ CS.module('archive', CS.config.archive.pages, function (ctx) {
    La structure est dans le Designer : .cs-projet-hero (image, titre, credits),
    puis la description et le Rich Text des photos. Ce module ajoute :
 
-   1. l'entree du haut de page — l'image se devoile en masque, sauf si elle
-      vient d'arriver en volant depuis la mosaique (09-barba.js) ; le titre et
-      les credits montent ensuite ;
+   1. l'entree du haut de page — l'image principale se devoile en masque, le
+      titre et les credits montent ensuite, puis l'image d'introduction se
+      devoile a son tour (08b-projet.css) ;
    2. le devoilement des blocs de photos du Rich Text, au defilement ;
    3. un leger glissement des images dans leur cadre pendant le defilement.
 
@@ -1731,7 +1717,7 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
   /* ---- 1. Haut de page ---- */
   var hero = page.querySelector(P.hero);
   if (hero && !reduit) {
-    hero.setAttribute('data-entree', CS.arriveeParImage ? 'vol' : 'masque');
+    hero.setAttribute('data-entree', 'masque');
     void hero.offsetWidth;
     hero.classList.add('est-entre');
   }
@@ -1840,39 +1826,28 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
       .then(function () { el.style.clipPath = vers === OUVERT ? '' : vers; a.cancel(); });
   }
 
-  /* ---- Image qui s'envole vers la page projet ----
-     Une copie de l'image cliquee, posee en position fixe par-dessus les deux
-     pages, va de sa place d'origine a celle de l'image de la page projet.
-     Les deux cadres n'ont pas les memes proportions : on anime donc la boite
-     elle-meme (position et taille) et l'image dedans reste en object-fit:
-     cover — un transform la deformerait. Un seul element, hors du flux :
-     le cout de mise en page est negligeable. */
-  var vol = null;
-  function decoller() {
-    var o = CS.origineProjet; CS.origineProjet = null;
-    if (!o || !o.src || CS.reduit() || Date.now() - o.quand > 4000) return null;
-    var v = document.createElement('div');
-    v.className = 'cs-vol';
-    v.style.cssText = 'left:' + o.x + 'px;top:' + o.y + 'px;width:' + o.w + 'px;height:' + o.h + 'px';
-    v.innerHTML = '<img alt="">';
-    v.firstChild.src = o.src;
-    document.body.appendChild(v);
-    return v;
-  }
-  function atterrir(v, cadre) {
-    var r = cadre.getBoundingClientRect();
-    var de = { left: v.style.left, top: v.style.top, width: v.style.width, height: v.style.height };
-    var a = { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' };
-    var anim = v.animate([de, a], { duration: T.vol, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'forwards' });
-    return Promise.race([anim.finished.catch(function () {}), CS.attendre(T.vol + 150)]).then(function () {
-      /* l'image de la page prend le relais une fois chargee (au plus 1 s d'attente) */
-      var img = cadre.querySelector('img');
-      var prete = img && !img.complete && img.decode ? Promise.race([img.decode().catch(function () {}), CS.attendre(1000)]) : Promise.resolve();
-      return prete.then(function () {
-        cadre.classList.remove('cs-en-vol');
-        requestAnimationFrame(function () { if (v.parentNode) v.parentNode.removeChild(v); });
-      });
+  /* ---- Sortie des images en masque (vers une page projet) ----
+     Toutes les images visibles de la mosaique ou de la vue liste disparaissent
+     sous un masque qui descend du haut vers le bas, l'une apres l'autre (de
+     haut en bas, puis de gauche a droite). On masque le cadre et non l'image,
+     pour que son fond disparaisse avec elle. */
+  function sortirImages(page) {
+    if (CS.reduit() || !page.animate) return Promise.resolve();
+    if (CS.collage && CS.collage.figer) CS.collage.figer();
+    var M = T.masque, vw = window.innerWidth, vh = window.innerHeight;
+    var cadres = Array.prototype.slice.call(page.querySelectorAll('.cs-collage__case, .cs-liste__cadre'))
+      .map(function (el) { return { el: el, r: el.getBoundingClientRect() }; })
+      .filter(function (o) {
+        if (o.r.bottom <= 0 || o.r.top >= vh || o.r.right <= 0 || o.r.left >= vw || !o.r.width) return false;
+        return !o.el.checkVisibility || o.el.checkVisibility({ checkOpacity: true, opacityProperty: true, checkVisibilityCSS: true, visibilityProperty: true });
+      })
+      .sort(function (a, b) { return (a.r.top - b.r.top) || (a.r.left - b.r.left); });
+    if (!cadres.length) return Promise.resolve();
+    cadres.forEach(function (o, i) {
+      o.el.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(100% 0 0 0)' }],
+        { duration: M.duree, delay: i * M.decalage, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' });
     });
+    return CS.attendre(M.duree + M.decalage * (cadres.length - 1) + 30);
   }
 
   /* Ce que Webflow fait a chaque chargement et qu'il faut refaire a la main */
@@ -1917,39 +1892,23 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
           return T.exclure.some(function (r) { return r.test(a.pathname); });
         },
         transitions: [{
-          /* Vers une page projet : l'image cliquee s'envole jusqu'a sa place en
-             haut de la page. sync = la page projet s'installe pendant le vol. */
+          /* Vers une page projet : les images a l'ecran sortent en masque, le
+             reste de la page s'efface, puis la page projet joue son entree
+             (image principale, textes, image d'introduction : 08b-projet). */
           name: 'projet-ouvre',
-          sync: true,
           to: { namespace: ['projet'] },
-          beforeLeave: function (data) {
-            if (data.next && data.next.container) data.next.container.style.opacity = 0;
-            vol = decoller();
+          leave: function (data) {
+            var page = data.current.container;
+            return sortirImages(page).then(function () { return fondre(page, 1, 0, T.sortie); });
           },
-          leave: function (data) { return fondre(data.current.container, 1, 0, T.sortie); },
+          afterLeave: function () { CS.sortir(); },
           beforeEnter: function (data) {
             CS.navigationInterne = true;
-            CS.arriveeParImage = !!vol;
-            data.next.container.style.opacity = 0;
             majDocument(data);
             CS.entrer(data.next.container);
           },
-          enter: function (data) {
-            var page = data.next.container;
-            var cadre = vol && page.querySelector(CS.config.projet.image);
-            if (!cadre) {
-              if (vol && vol.parentNode) vol.parentNode.removeChild(vol);
-              return fondre(page, 0, 1, T.entree);
-            }
-            cadre.classList.add('cs-en-vol');           // le cadre d'arrivee reste vide pendant le vol
-            return Promise.all([atterrir(vol, cadre), fondre(page, 0, 1, T.entree)]);
-          },
-          after: function (data) {
-            CS.sortir();
-            vol = null; CS.arriveeParImage = false;
-            data.next.container.style.opacity = '';
-            relancerWebflow();
-          }
+          enter: function () {},
+          after: function () { relancerWebflow(); }
         }, {
           /* Vers Contact : la page en place ne bouge pas, le noir descend dessus.
              sync = les deux pages coexistent le temps du mouvement. */

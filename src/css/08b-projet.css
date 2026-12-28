@@ -3,22 +3,10 @@
    par des classes posees par le JS (08b-projet.js) : sans lui, la page est
    simplement affichee. */
 
-/* ---- Image qui s'envole depuis la mosaique (09-barba.js) ---- */
-.cs-vol {
-  position: fixed;
-  z-index: 990;                 /* au-dessus des pages, sous la navigation */
-  overflow: hidden;
-  pointer-events: none;
-  will-change: left, top, width, height;
-}
-.cs-vol img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* cadre d'arrivee, vide le temps du vol : la copie volante en tient lieu */
-.cs-en-vol { visibility: hidden; }
-
 /* ---- Haut de page ----
-   data-entree="masque" : arrivee directe, l'image se devoile de bas en haut.
-   data-entree="vol"    : l'image est deja la (elle vient d'atterrir) ; seuls
-                          le titre et les credits entrent, un peu plus tard. */
+   A l'arrivee, dans l'ordre : l'image principale se devoile de bas en haut,
+   puis le titre et les credits montent, puis l'image d'introduction se
+   devoile a son tour. */
 .cs-projet-hero[data-entree="masque"] .cs-projet-hero__image { clip-path: inset(100% 0 0 0); }
 .cs-projet-hero[data-entree="masque"] .cs-projet-hero__img { transform: scale(1.12); }
 .cs-projet-hero[data-entree="masque"].est-entre .cs-projet-hero__image {
@@ -42,12 +30,15 @@
   transition: opacity 600ms var(--cs-ease-out) var(--cs-t, 600ms), transform 900ms var(--cs-ease-out) var(--cs-t, 600ms);
 }
 .cs-projet-hero[data-entree].est-entre .cs-projet-hero__credits { --cs-t: 720ms; }
-.cs-projet-hero[data-entree="vol"].est-entre .cs-projet-hero__titre { --cs-t: 650ms; }
-.cs-projet-hero[data-entree="vol"].est-entre .cs-projet-hero__credits { --cs-t: 770ms; }
 
 /* ---- Description et blocs de photos du Rich Text ---- */
 .cs-projet-anime .projet-description { animation: cs-projet-monte 900ms var(--cs-ease-out) 900ms both; }
 @keyframes cs-projet-monte { from { opacity: 0; transform: translateY(18px); } }
+
+/* Image d'introduction : elle attend que l'image principale et les textes
+   soient entres, puis se devoile de bas en haut comme l'image principale. */
+.cs-projet-anime .cs-projet-intro__image { animation: cs-projet-intro 1000ms var(--cs-ease-in-out) 1300ms both; }
+@keyframes cs-projet-intro { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 /* le masque s'ouvre de haut en bas, image par image (--cs-d pose par le JS) */
 .cs-projet-anime .rt-composants-photos .composant-photo > * {
@@ -61,5 +52,6 @@
 .cs-projet-parallaxe .photo-slot > img { will-change: transform; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cs-projet-anime .projet-description { animation: none; }
+  .cs-projet-anime .projet-description,
+  .cs-projet-anime .cs-projet-intro__image { animation: none; }
 }

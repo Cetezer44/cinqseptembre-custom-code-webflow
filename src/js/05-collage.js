@@ -262,16 +262,6 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
     deplace = 0;
   }, true);
 
-  /* Clic sur un projet : on retient d'ou part l'image, pour la transition
-     vers la page projet (09-barba.js). */
-  ctx.ecoute(racine, 'click', function (e) {
-    if (e.defaultPrevented) return;
-    var a = e.target.closest ? e.target.closest('.cs-collage__case') : null;
-    if (!a) return;
-    var r = a.getBoundingClientRect();
-    CS.origineProjet = { x: r.left, y: r.top, w: r.width, h: r.height, src: a._src, quand: Date.now() };
-  });
-
   ctx.ecoute(window, 'keydown', function (e) {
     if (!CS.collage || !CS.collage.actif) return;
     var pas = { ArrowUp: -120, ArrowDown: 120, PageUp: -600, PageDown: 600 }[e.key];
@@ -355,5 +345,10 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
 
   /* Expose aux autres modules (vue liste de la page Projets).
      actif = false quand une autre vue a la main : le clavier ne pilote plus la grille. */
-  CS.collage = { actif: true, racine: racine, projets: projets };
+  CS.collage = {
+    actif: true, racine: racine, projets: projets,
+    /* Avant une sortie en masque (09-barba.js) : le calque WebGL se tait et
+       rend la main aux <img>, que l'on peut alors masquer une a une. */
+    figer: function () { entreeEnCours = true; liberer(); demanderRendu(); }
+  };
 });
