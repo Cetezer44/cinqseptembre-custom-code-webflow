@@ -1302,9 +1302,12 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
     ctx.conteneur.appendChild(bouton);
   }
 
+  /* le defilement est pris en charge ici (molette, glisser) : la page elle-meme ne defile pas */
+  document.documentElement.classList.add('cs-sans-defilement');
   ctx.aLaSortie(function () {
     vivant = false;
     document.documentElement.removeAttribute('data-cs-vue');
+    document.documentElement.classList.remove('cs-sans-defilement');
   });
 
   mesurer();
