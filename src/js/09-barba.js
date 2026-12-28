@@ -44,6 +44,21 @@
       .then(function () { el.style.clipPath = vers === OUVERT ? '' : vers; a.cancel(); });
   }
 
+  /* Fermeture de Contact : le panneau noir remonte d'un bloc jusqu'en haut de
+     l'ecran. A ce moment son contenu est deja efface : faire glisser le panneau
+     (transform) donne la meme image que le masquer par le bas, mais le
+     mouvement est pris en charge par le compositeur du navigateur. Il reste
+     fluide meme pendant que la page du dessous s'installe (mosaique, images),
+     la ou un clip-path anime sautait des images et semblait disparaitre d'un coup. */
+  function remonter(el) {
+    if (CS.reduit() || !el.animate) return fondre(el, 1, 0, 150);
+    var haut = 'translate3d(0,-100%,0)';
+    var a = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: haut }],
+      { duration: T.rideau, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
+    return Promise.race([a.finished.catch(function () {}), CS.attendre(T.rideau + 150)])
+      .then(function () { el.style.transform = haut; a.cancel(); });
+  }
+
   /* ---- Sortie des images en masque (vers une page projet) ----
      Toutes les images visibles de la mosaique ou de la vue liste disparaissent
      sous un masque qui descend du haut vers le bas, l'une apres l'autre (de
@@ -174,13 +189,14 @@
           from: { namespace: ['contact'] },
           /* Sortie en deux temps : le contenu de Contact s'efface bloc apres
              bloc et le filet se retire (07-contact.css, classe est-sortie),
-             puis le rideau remonte. La barre de navigation attend le rideau
-             pour remonter avec lui (classe cs-contact-sortie sur <html>). */
+             puis le panneau noir remonte jusqu'en haut. La barre de navigation
+             attend le panneau pour remonter avec lui (classe cs-contact-sortie sur <html>). */
           beforeEnter: function (data) {
             CS.navigationInterne = true;
             if (!CS.reduit()) {
               document.documentElement.classList.add('cs-contact-sortie');
               data.current.container.classList.add('est-sortie');
+              data.current.container.style.willChange = 'transform';
             }
             data.next.container.classList.add('cs-sous-rideau');
             majDocument(data);
@@ -188,7 +204,7 @@
           },
           leave: function (data) {
             return CS.attendre(CS.reduit() ? 0 : T.contactSortie)
-              .then(function () { return rideau(data.current.container, OUVERT, FERME); });
+              .then(function () { return remonter(data.current.container); });
           },
           enter: function () {},
           after: function (data) {
