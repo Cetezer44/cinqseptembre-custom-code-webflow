@@ -196,8 +196,8 @@ CS.config = {
   lettres: {
     actif: true,
     /* liens du menu, de Contact, bascule de vue ; sur la page projet : le mot
-       « Suivant » du slider et le libelle « Projet suivant » */
-    selecteur: '.cs-nav__lien, .cs-contact a, .cs-vue-bascule, .cp-5__suivant button > span, .cs-projet-suivant__label > div:not(.w-embed)',
+       « Suivant » du slider */
+    selecteur: '.cs-nav__lien, .cs-contact a, .cs-vue-bascule, .cp-5__suivant button > span',
     duree: 420,                    // ms — course d'une lettre
     decalage: 16                   // ms — ecart entre deux lettres
   },
@@ -209,6 +209,8 @@ CS.config = {
   projet: {
     pages: ['projet'],
     hero: '.cs-projet-hero',
+    suivant: '.cs-projet-suivant__lien',       // lien vers le projet suivant, en bas de page
+    libelleSuivant: 'Projet suivant',          // mot du curseur au survol de ce lien
     intro: '.cs-projet-intro__image',          // image d'introduction, qui prend la suite de l'image principale
     attenteImage: 1200,            // ms — attente maximale du decodage d'une image avant son entree
     suite: 800,                    // ms — l'image d'introduction part ce temps apres l'image principale
@@ -388,16 +390,19 @@ CS.ICONES = {
      (pathLength="1" : le trait se pilote de 0 a 1, quelle que soit la taille) */
   rond:  '<circle cx="8" cy="8" r="7" stroke-opacity=".35"/>' +
          '<circle class="cs-curseur__trace" cx="8" cy="8" r="7" pathLength="1" transform="rotate(-90 8 8)"/>',
-  croix: '<path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/>'
+  croix: '<path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/>',
+  /* fleche longue (boite de 28 x 16) : elle apparait, glisse et s'efface en boucle */
+  fleche: '<g class="cs-curseur__fleche"><path d="M1 8h25M23.6 5.6L26 8l-2.4 2.4"/></g>'
 };
 CS.curseur = function (ctx, zone, texte, icone, estDessus) {
   if (!CS.sourisFine()) return null;
   var c = document.createElement('div');
-  c.className = 'cs-curseur';
+  c.className = 'cs-curseur cs-curseur--' + icone;
+  var boite = icone === 'fleche' ? 28 : 16;
   c.setAttribute('aria-hidden', 'true');
   c.innerHTML =
     '<span class="cs-curseur__int">' +
-      '<svg class="cs-curseur__rond" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round">' +
+      '<svg class="cs-curseur__rond" viewBox="0 0 ' + boite + ' 16" width="' + boite + '" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
         CS.ICONES[icone] +
       '</svg>' +
       '<span class="cs-curseur__texte"></span>' +

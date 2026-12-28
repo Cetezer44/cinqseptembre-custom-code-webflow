@@ -145,6 +145,19 @@ html:not([data-cs-vue]) .cs-liste {
 }
 .cs-curseur.is-visible .cs-curseur__int { opacity: 1; transform: scale(1); }
 .cs-curseur__rond { display: block; flex: none; width: 20px; height: 20px; }
+/* Fleche (« Projet suivant ») : plus longue que le rond, elle apparait en
+   glissant vers la droite puis s'efface, en boucle, tant que le curseur est la. */
+.cs-curseur--fleche .cs-curseur__rond { width: 35px; overflow: visible; }
+.cs-curseur--fleche .cs-curseur__int { gap: 12px; }
+.cs-curseur--fleche.is-visible .cs-curseur__fleche {
+  animation: cs-curseur-fleche 1900ms var(--cs-ease-in-out) infinite both;
+}
+@keyframes cs-curseur-fleche {
+  0%   { opacity: 0; transform: translateX(-5px); }
+  30%  { opacity: 1; transform: translateX(0); }
+  65%  { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(5px); }
+}
 /* le trait garde 1 px d'epaisseur quelle que soit la taille du rond */
 .cs-curseur__rond * { vector-effect: non-scaling-stroke; }
 
@@ -175,4 +188,5 @@ html:not([data-cs-vue]) .cs-liste {
   .cs-curseur__int { transition: opacity 150ms ease; transform: none; }
   .cs-curseur__trace,
   .cs-curseur.is-visible .cs-curseur__trace { stroke-dashoffset: 0; transition: none; animation: none; }
+  .cs-curseur--fleche.is-visible .cs-curseur__fleche { animation: none; }
 }

@@ -55,6 +55,34 @@
 /* les blocs de photos apparaissent en fondu : leur masque image par image est neutralise */
 .cs-projet-anime .rt-composants-photos .cs-fondu > * { clip-path: none; }
 
+/* ---- Projet suivant (bas de page) ----
+   Quand la section apparait (est-visible, pose avec le fondu) : l'image zoome
+   legerement et le titre se devoile en masque, de haut en bas. Au survol,
+   l'image zoome un peu plus. Le libelle « -> Projet suivant » de la page est
+   remplace par le curseur quand il existe (a-curseur, souris uniquement). */
+.cs-projet-anime .cs-projet-suivant__image { overflow: hidden; }
+.cs-projet-anime .cs-projet-suivant__image img {
+  transform: scale(1);
+  transition: transform 2200ms var(--cs-ease-out);
+  will-change: transform;
+}
+.cs-projet-anime .cs-projet-suivant__lien.est-visible .cs-projet-suivant__image img { transform: scale(1.05); }
+.cs-projet-anime .cs-projet-suivant__nom {
+  clip-path: inset(-0.2em 0 100% 0);
+  transition: clip-path 1100ms var(--cs-ease-in-out);
+}
+.cs-projet-anime .cs-projet-suivant__lien.est-visible .cs-projet-suivant__nom {
+  clip-path: inset(-0.2em 0 -0.2em 0);
+  transition-delay: 350ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs-projet-anime .cs-projet-suivant__lien.est-visible:hover .cs-projet-suivant__image img {
+    transform: scale(1.1);
+    transition-duration: 1200ms;
+  }
+  .cs-projet-suivant__lien.a-curseur .cs-projet-suivant__label { visibility: hidden; }
+}
+
 /* ---- Glissement des images dans leur cadre (transform pose par le JS) ---- */
 .cs-projet-parallaxe .photo-slot { overflow: hidden; }
 .cs-projet-parallaxe .photo-slot > img { will-change: transform; }

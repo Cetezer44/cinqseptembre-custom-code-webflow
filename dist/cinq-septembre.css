@@ -464,6 +464,19 @@ html:not([data-cs-vue]) .cs-liste {
 }
 .cs-curseur.is-visible .cs-curseur__int { opacity: 1; transform: scale(1); }
 .cs-curseur__rond { display: block; flex: none; width: 20px; height: 20px; }
+/* Fleche (« Projet suivant ») : plus longue que le rond, elle apparait en
+   glissant vers la droite puis s'efface, en boucle, tant que le curseur est la. */
+.cs-curseur--fleche .cs-curseur__rond { width: 35px; overflow: visible; }
+.cs-curseur--fleche .cs-curseur__int { gap: 12px; }
+.cs-curseur--fleche.is-visible .cs-curseur__fleche {
+  animation: cs-curseur-fleche 1900ms var(--cs-ease-in-out) infinite both;
+}
+@keyframes cs-curseur-fleche {
+  0%   { opacity: 0; transform: translateX(-5px); }
+  30%  { opacity: 1; transform: translateX(0); }
+  65%  { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(5px); }
+}
 /* le trait garde 1 px d'epaisseur quelle que soit la taille du rond */
 .cs-curseur__rond * { vector-effect: non-scaling-stroke; }
 
@@ -494,6 +507,7 @@ html:not([data-cs-vue]) .cs-liste {
   .cs-curseur__int { transition: opacity 150ms ease; transform: none; }
   .cs-curseur__trace,
   .cs-curseur.is-visible .cs-curseur__trace { stroke-dashoffset: 0; transition: none; animation: none; }
+  .cs-curseur--fleche.is-visible .cs-curseur__fleche { animation: none; }
 }
 
 /* ---------- 07-contact.css ---------- */
@@ -801,6 +815,34 @@ html.cs-contact-sortie .fixed-nav { transition-delay: 380ms, 0ms; }   /* = CS.co
 .cs-fondu.est-visible { opacity: 1; }
 /* les blocs de photos apparaissent en fondu : leur masque image par image est neutralise */
 .cs-projet-anime .rt-composants-photos .cs-fondu > * { clip-path: none; }
+
+/* ---- Projet suivant (bas de page) ----
+   Quand la section apparait (est-visible, pose avec le fondu) : l'image zoome
+   legerement et le titre se devoile en masque, de haut en bas. Au survol,
+   l'image zoome un peu plus. Le libelle « -> Projet suivant » de la page est
+   remplace par le curseur quand il existe (a-curseur, souris uniquement). */
+.cs-projet-anime .cs-projet-suivant__image { overflow: hidden; }
+.cs-projet-anime .cs-projet-suivant__image img {
+  transform: scale(1);
+  transition: transform 2200ms var(--cs-ease-out);
+  will-change: transform;
+}
+.cs-projet-anime .cs-projet-suivant__lien.est-visible .cs-projet-suivant__image img { transform: scale(1.05); }
+.cs-projet-anime .cs-projet-suivant__nom {
+  clip-path: inset(-0.2em 0 100% 0);
+  transition: clip-path 1100ms var(--cs-ease-in-out);
+}
+.cs-projet-anime .cs-projet-suivant__lien.est-visible .cs-projet-suivant__nom {
+  clip-path: inset(-0.2em 0 -0.2em 0);
+  transition-delay: 350ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs-projet-anime .cs-projet-suivant__lien.est-visible:hover .cs-projet-suivant__image img {
+    transform: scale(1.1);
+    transition-duration: 1200ms;
+  }
+  .cs-projet-suivant__lien.a-curseur .cs-projet-suivant__label { visibility: hidden; }
+}
 
 /* ---- Glissement des images dans leur cadre (transform pose par le JS) ---- */
 .cs-projet-parallaxe .photo-slot { overflow: hidden; }

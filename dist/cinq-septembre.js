@@ -205,8 +205,8 @@ CS.config = {
   lettres: {
     actif: true,
     /* liens du menu, de Contact, bascule de vue ; sur la page projet : le mot
-       « Suivant » du slider et le libelle « Projet suivant » */
-    selecteur: '.cs-nav__lien, .cs-contact a, .cs-vue-bascule, .cp-5__suivant button > span, .cs-projet-suivant__label > div:not(.w-embed)',
+       « Suivant » du slider */
+    selecteur: '.cs-nav__lien, .cs-contact a, .cs-vue-bascule, .cp-5__suivant button > span',
     duree: 420,                    // ms — course d'une lettre
     decalage: 16                   // ms — ecart entre deux lettres
   },
@@ -218,6 +218,8 @@ CS.config = {
   projet: {
     pages: ['projet'],
     hero: '.cs-projet-hero',
+    suivant: '.cs-projet-suivant__lien',       // lien vers le projet suivant, en bas de page
+    libelleSuivant: 'Projet suivant',          // mot du curseur au survol de ce lien
     intro: '.cs-projet-intro__image',          // image d'introduction, qui prend la suite de l'image principale
     attenteImage: 1200,            // ms — attente maximale du decodage d'une image avant son entree
     suite: 800,                    // ms — l'image d'introduction part ce temps apres l'image principale
@@ -397,16 +399,19 @@ CS.ICONES = {
      (pathLength="1" : le trait se pilote de 0 a 1, quelle que soit la taille) */
   rond:  '<circle cx="8" cy="8" r="7" stroke-opacity=".35"/>' +
          '<circle class="cs-curseur__trace" cx="8" cy="8" r="7" pathLength="1" transform="rotate(-90 8 8)"/>',
-  croix: '<path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/>'
+  croix: '<path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/>',
+  /* fleche longue (boite de 28 x 16) : elle apparait, glisse et s'efface en boucle */
+  fleche: '<g class="cs-curseur__fleche"><path d="M1 8h25M23.6 5.6L26 8l-2.4 2.4"/></g>'
 };
 CS.curseur = function (ctx, zone, texte, icone, estDessus) {
   if (!CS.sourisFine()) return null;
   var c = document.createElement('div');
-  c.className = 'cs-curseur';
+  c.className = 'cs-curseur cs-curseur--' + icone;
+  var boite = icone === 'fleche' ? 28 : 16;
   c.setAttribute('aria-hidden', 'true');
   c.innerHTML =
     '<span class="cs-curseur__int">' +
-      '<svg class="cs-curseur__rond" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round">' +
+      '<svg class="cs-curseur__rond" viewBox="0 0 ' + boite + ' 16" width="' + boite + '" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
         CS.ICONES[icone] +
       '</svg>' +
       '<span class="cs-curseur__texte"></span>' +
@@ -1721,7 +1726,8 @@ CS.module('archive', CS.config.archive.pages, function (ctx) {
       titre et les credits montent ensuite, puis l'image d'introduction se
       devoile a son tour (08b-projet.css) ;
    2. le devoilement des blocs de photos du Rich Text, au defilement ;
-   3. un leger glissement des images dans leur cadre pendant le defilement.
+   3. un leger glissement des images dans leur cadre pendant le defilement ;
+   4. le curseur « Projet suivant » sur le lien de bas de page.
 
    Il remplace le script qui vivait dans le code personnalise de la page :
    avec Barba, un script de page n'est pas execute quand on arrive par une
@@ -1803,6 +1809,16 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
     observer();
     ctx.ecoute(window, 'resize', function () { clearTimeout(tf); tf = setTimeout(observer, 200); }, { passive: true });
     ctx.aLaSortie(function () { clearTimeout(tf); observateurs.forEach(function (o) { o.disconnect(); }); });
+  }
+
+  /* ---- 1 ter. Projet suivant ----
+     Au survol du lien, le curseur devient « -> Projet suivant » (fleche animee
+     en boucle). Le libelle ecrit dans la page ne sert alors plus : il est
+     masque (classe a-curseur), et reste affiche au tactile. L'apparition de la
+     section (zoom de l'image, titre en masque) est en CSS, sur est-visible. */
+  var suivant = page.querySelector(P.suivant);
+  if (suivant && CS.curseur(ctx, suivant, P.libelleSuivant, 'fleche', function () { return true; })) {
+    suivant.classList.add('a-curseur');
   }
 
   /* ---- 2. Blocs de photos : devoiles quand ils entrent a l'ecran ---- */

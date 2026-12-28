@@ -6,7 +6,8 @@
       titre et les credits montent ensuite, puis l'image d'introduction se
       devoile a son tour (08b-projet.css) ;
    2. le devoilement des blocs de photos du Rich Text, au defilement ;
-   3. un leger glissement des images dans leur cadre pendant le defilement.
+   3. un leger glissement des images dans leur cadre pendant le defilement ;
+   4. le curseur « Projet suivant » sur le lien de bas de page.
 
    Il remplace le script qui vivait dans le code personnalise de la page :
    avec Barba, un script de page n'est pas execute quand on arrive par une
@@ -88,6 +89,16 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
     observer();
     ctx.ecoute(window, 'resize', function () { clearTimeout(tf); tf = setTimeout(observer, 200); }, { passive: true });
     ctx.aLaSortie(function () { clearTimeout(tf); observateurs.forEach(function (o) { o.disconnect(); }); });
+  }
+
+  /* ---- 1 ter. Projet suivant ----
+     Au survol du lien, le curseur devient « -> Projet suivant » (fleche animee
+     en boucle). Le libelle ecrit dans la page ne sert alors plus : il est
+     masque (classe a-curseur), et reste affiche au tactile. L'apparition de la
+     section (zoom de l'image, titre en masque) est en CSS, sur est-visible. */
+  var suivant = page.querySelector(P.suivant);
+  if (suivant && CS.curseur(ctx, suivant, P.libelleSuivant, 'fleche', function () { return true; })) {
+    suivant.classList.add('a-curseur');
   }
 
   /* ---- 2. Blocs de photos : devoiles quand ils entrent a l'ecran ---- */
