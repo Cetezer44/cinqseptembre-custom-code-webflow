@@ -162,12 +162,12 @@ CS.config = {
     echelleMax: 1.35,              // tres grand ecran
     melange: 7,                    // decalage d'une rangee a l'autre dans l'ordre des references
 
-    /* Entree : les tuiles visibles se devoilent en masque, chacune a son delai */
+    /* Entree : les tuiles visibles se devoilent en masque, de gauche a droite */
     entree: {
       actif: true,
       duree: 1000,                 // ms — devoilement d'une tuile
-      cascade: 700,                // ms — retard d'une tuile du bas de l'ecran sur une tuile du haut
-      hasard: 500                  // ms — decalage tire au hasard, propre a chaque tuile
+      balayage: 800,               // ms — retard de la tuile la plus a droite sur la plus a gauche
+      ligne: 130                   // ms — retard d'une rangee sur celle du dessus
     },
 
     souplesse: 0.1,                // lissage (molette, elan)
