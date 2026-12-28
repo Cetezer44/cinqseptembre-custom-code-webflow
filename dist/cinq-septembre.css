@@ -766,41 +766,52 @@ html.cs-contact-sortie .fixed-nav { transition-delay: 380ms, 0ms; }   /* = CS.co
    simplement affichee. */
 
 /* ---- Haut de page ----
-   A l'arrivee : l'image principale se devoile de haut en bas, le titre et les
-   credits montent, puis l'image d'introduction, juste dessous, se devoile a
-   son tour de haut en bas, dans la continuite de la premiere. La classe
-   est-entre est posee par le JS une fois l'image decodee. */
+   A l'arrivee, dans l'ordre : l'image principale se devoile de haut en bas ;
+   le titre apparait en masque, ligne par ligne ; les autres textes suivent,
+   ligne par ligne et colonne apres colonne ; l'image d'introduction, juste
+   dessous, se devoile enfin de haut en bas. La classe est-entre est posee par
+   le JS une fois l'image decodee ; les delais de chaque ligne aussi. */
 .cs-projet-hero[data-entree="masque"] .cs-projet-hero__image,
 .cs-projet-intro__image[data-entree="masque"] { clip-path: inset(0 0 100% 0); }
 .cs-projet-hero[data-entree="masque"] .cs-projet-hero__img { transform: scale(1.12); }
 .cs-projet-hero[data-entree="masque"].est-entre .cs-projet-hero__image {
   clip-path: inset(0 0 0 0);
-  transition: clip-path 1000ms var(--cs-ease-in-out);
+  transition: clip-path 1300ms var(--cs-ease-in-out);
 }
 .cs-projet-hero[data-entree="masque"].est-entre .cs-projet-hero__img {
   transform: scale(1);
-  transition: transform 1300ms var(--cs-ease-out);
+  transition: transform 1700ms var(--cs-ease-out);
 }
 .cs-projet-intro__image[data-entree="masque"].est-entre {
   clip-path: inset(0 0 0 0);
-  transition: clip-path 1100ms var(--cs-ease-in-out);
+  transition: clip-path 1300ms var(--cs-ease-in-out);
 }
 
-.cs-projet-hero[data-entree] .cs-projet-hero__titre,
-.cs-projet-hero[data-entree] .cs-projet-hero__credits {
-  opacity: 0;
-  transform: translateY(18px);
+/* Textes : caches tant qu'ils ne sont pas decoupes en lignes, puis chaque
+   ligne monte dans son masque. Le masque est un clip-path qui deborde un peu
+   en haut et en bas, pour ne rogner ni accents ni jambages : contrairement a
+   overflow + padding, il ne change rien a la hauteur des lignes. */
+.cs-projet-hero[data-entree]:not(.est-pose) .cs-projet-hero__titre:not(.cs-lignes),
+.cs-projet-hero[data-entree]:not(.est-pose) .cs-projet-hero__credits > :not(.cs-lignes) { visibility: hidden; }
+.cs-ligne {
+  display: block;
+  white-space: nowrap;
+  clip-path: inset(-0.14em 0 -0.14em 0);
 }
-.cs-projet-hero[data-entree].est-entre .cs-projet-hero__titre,
-.cs-projet-hero[data-entree].est-entre .cs-projet-hero__credits {
-  opacity: 1;
+.cs-ligne__int {
+  display: block;
+  transform: translateY(125%);
+  will-change: transform;
+}
+.cs-projet-hero.est-entre .cs-ligne__int {
   transform: translateY(0);
-  transition: opacity 600ms var(--cs-ease-out) var(--cs-t, 600ms), transform 900ms var(--cs-ease-out) var(--cs-t, 600ms);
+  transition-property: transform;
+  transition-duration: 1100ms;
+  transition-timing-function: var(--cs-ease-out);
 }
-.cs-projet-hero[data-entree].est-entre .cs-projet-hero__credits { --cs-t: 720ms; }
 
 /* ---- Description et blocs de photos du Rich Text ---- */
-.cs-projet-anime .projet-description { animation: cs-projet-monte 900ms var(--cs-ease-out) 900ms both; }
+.cs-projet-anime .projet-description { animation: cs-projet-monte 1100ms var(--cs-ease-out) 1900ms both; }
 @keyframes cs-projet-monte { from { opacity: 0; transform: translateY(18px); } }
 
 /* le masque s'ouvre de haut en bas, image par image (--cs-d pose par le JS) */

@@ -213,7 +213,19 @@ CS.config = {
     libelleSuivant: 'Projet suivant',          // mot du curseur au survol de ce lien
     intro: '.cs-projet-intro__image',          // image d'introduction, qui prend la suite de l'image principale
     attenteImage: 1200,            // ms — attente maximale du decodage d'une image avant son entree
-    suite: 800,                    // ms — l'image d'introduction part ce temps apres l'image principale
+    suite: 1700,                   // ms — l'image d'introduction part ce temps apres l'image principale
+    /* Textes du haut de page, devoiles ligne par ligne apres l'image principale.
+       Les delais sont comptes a partir du depart de l'image principale. */
+    texte: {
+      titre: '.cs-projet-hero__titre',
+      colonnes: '.cs-projet-hero__credits > *',
+      departTitre: 800,            // ms — premiere ligne du titre
+      pasTitre: 140,               // ms — ecart entre deux lignes du titre
+      departColonnes: 1500,        // ms — premiere ligne de la premiere colonne
+      pasColonne: 240,             // ms — ecart entre deux colonnes
+      pasLigne: 90,                // ms — ecart entre deux lignes d'une colonne
+      duree: 1100                  // ms — montee d'une ligne (= 08b-projet.css)
+    },
     fondu: {
       sections: '.cs-projet-hero, .projet-header, .rt-composants-photos .composant-photo, .cs-projet-suivant__lien',
       dEmblee: '.cs-projet-hero, .projet-header',   // visibles des l'arrivee : ne s'effacent que par le haut

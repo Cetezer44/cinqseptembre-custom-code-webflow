@@ -34,22 +34,96 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
   }
 
   /* ---- 1. Haut de page ----
-     L'image principale se devoile de haut en bas ; le titre et les credits
-     montent pendant ce temps ; l'image d'introduction, juste dessous, prend
-     la suite du meme mouvement quand l'image principale finit de s'ouvrir. */
+     Dans l'ordre : l'image principale se devoile de haut en bas ; le titre
+     apparait en masque, ligne par ligne ; les autres textes suivent, ligne par
+     ligne et colonne apres colonne ; l'image d'introduction se devoile enfin,
+     dans la continuite de l'image principale. Reglages : CS.config.projet. */
   var hero = page.querySelector(P.hero), intro = page.querySelector(P.intro);
   if (hero) hero.setAttribute('data-entree', 'masque');
   if (intro) intro.setAttribute('data-entree', 'masque');
   void page.offsetWidth;                        // fige l'etat masque avant de lancer
+
+  /* Decoupe un texte simple en lignes, telles qu'elles sont affichees a cet
+     instant : chaque ligne devient un masque (.cs-ligne) dont le contenu
+     (.cs-ligne__int) monte. `base` et `pas` (ms) reglent le depart de la
+     premiere ligne et l'ecart entre deux lignes. Rend l'instant de fin (ms). */
+  var decoupes = [];
+  function decouper(el, base, pas) {
+    var brut = el.textContent;
+    /* texte simple uniquement : sinon l'element est affiche tel quel */
+    if (el.children.length || !brut.trim()) { el.classList.add('cs-lignes'); return 0; }
+    var pre = /pre/.test(getComputedStyle(el).whiteSpace);
+    var dures = pre ? brut.replace(/\r/g, '').split('\n') : [brut];
+    el.textContent = '';
+    var mots = [];
+    dures.forEach(function (d, n) {
+      var ws = d.trim().split(/\s+/).filter(Boolean);
+      if (!ws.length) { mots.push({ vide: true }); el.appendChild(document.createElement('br')); return; }
+      ws.forEach(function (w) {
+        var s = document.createElement('span');
+        s.style.display = 'inline-block';
+        s.textContent = w;
+        el.appendChild(s); el.appendChild(document.createTextNode(' '));
+        mots.push({ s: s, dure: n });
+      });
+      if (n < dures.length - 1) el.appendChild(document.createElement('br'));
+    });
+    /* regroupe les mots par ligne affichee */
+    var lignes = [], cour = null;
+    mots.forEach(function (m) {
+      if (m.vide) { lignes.push(null); cour = null; return; }
+      var y = m.s.offsetTop;
+      if (!cour || cour.dure !== m.dure || Math.abs(cour.y - y) > 2) { cour = { dure: m.dure, y: y, mots: [] }; lignes.push(cour); }
+      cour.mots.push(m.s.textContent);
+    });
+    el.textContent = '';
+    var rang = 0;
+    lignes.forEach(function (l) {
+      var masque = document.createElement('span');
+      masque.className = 'cs-ligne';
+      if (!l) { masque.textContent = '\u00a0'; el.appendChild(masque); return; }
+      var int = document.createElement('span');
+      int.className = 'cs-ligne__int';
+      int.textContent = l.mots.join(' ');
+      int.style.transitionDelay = (base + rang * pas) + 'ms';
+      rang++;
+      masque.appendChild(int); el.appendChild(masque);
+    });
+    el.classList.add('cs-lignes');
+    decoupes.push({ el: el, brut: brut });
+    return base + Math.max(0, rang - 1) * pas + P.texte.duree;
+  }
+  /* Une fois tout entre, le texte d'origine reprend sa place : il se remet a
+     passer a la ligne librement si la fenetre change de taille. */
+  function recoudre() {
+    decoupes.forEach(function (d) { d.el.textContent = d.brut; d.el.classList.remove('cs-lignes'); });
+    decoupes = [];
+    if (hero) hero.classList.add('est-pose');
+  }
+
   var imgIntro = intro && intro.querySelector('img');
   var introPrete = prete(imgIntro, P.attenteImage + P.suite);
-  prete(hero && hero.querySelector('img'), P.attenteImage).then(function () {
+  /* les lignes se mesurent avec la bonne police : on attend qu'elle soit la (0,7 s au plus) */
+  var polices = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, CS.attendre(700)]) : Promise.resolve();
+  var tFin;
+  Promise.all([prete(hero && hero.querySelector('img'), P.attenteImage), polices]).then(function () {
     if (!vivant) return;
-    if (hero) hero.classList.add('est-entre');
+    if (hero) {
+      var X = P.texte, fin = 0;
+      var titre = hero.querySelector(X.titre);
+      if (titre) fin = Math.max(fin, decouper(titre, X.departTitre, X.pasTitre));
+      Array.prototype.forEach.call(hero.querySelectorAll(X.colonnes), function (col, c) {
+        fin = Math.max(fin, decouper(col, X.departColonnes + c * X.pasColonne, X.pasLigne));
+      });
+      void hero.offsetWidth;                    // fige les lignes en bas de leur masque
+      hero.classList.add('est-entre');
+      tFin = setTimeout(function () { if (vivant) recoudre(); }, fin + 250);
+    }
     return Promise.all([CS.attendre(hero ? P.suite : 0), introPrete]);
   }).then(function () {
     if (vivant && intro) intro.classList.add('est-entre');
   });
+  ctx.aLaSortie(function () { clearTimeout(tFin); });
 
   /* ---- 1 bis. Sections en fondu au defilement ----
      Chaque section (haut de page, introduction, composants du Rich Text,
