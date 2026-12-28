@@ -529,28 +529,28 @@ html:not([data-cs-vue]) .cs-liste {
   transform: translateY(calc(40vh - 35px));       /* 35 px = milieu de la barre */
 }
 
-/* Le filet : discret (blanc a 22 %), il se trace de gauche a droite pendant
-   que la barre finit de descendre. */
+/* Le filet : discret (blanc a 22 %), il se trace de gauche a droite une fois
+   le panneau et la barre poses. */
 .cs-contact .cs-contact__filet { background-color: rgba(255, 255, 255, 0.22); }
 .cs-page-contact .cs-contact__filet {
   transform-origin: left center;
-  animation: cs-contact-filet 1400ms var(--cs-ease-rideau) 450ms both;
+  animation: cs-contact-filet 1400ms var(--cs-ease-rideau) 1050ms both;
 }
 @keyframes cs-contact-filet {
   from { transform: scaleX(0); }
 }
 
-/* Entree : le contenu monte de quelques pixels, bloc apres bloc, une fois la
-   barre presque posee. Mouvement court, duree longue, blocs bien espaces. */
+/* Entree : le contenu monte de quelques pixels, bloc apres bloc, une fois le
+   panneau pose (il glisse depuis le haut : rien ne doit bouger dedans avant). Mouvement court, duree longue, blocs bien espaces. */
 .cs-page-contact .cs-contact__reseaux,
 .cs-page-contact .cs-contact__col,
 .cs-page-contact .cs-contact__pied {
   animation: cs-contact-monte 1200ms var(--cs-ease-out) both;
 }
-.cs-page-contact .cs-contact__col:nth-child(1) { animation-delay: 900ms; }
-.cs-page-contact .cs-contact__col:nth-child(2) { animation-delay: 1060ms; }
-.cs-page-contact .cs-contact__reseaux          { animation-delay: 1220ms; }
-.cs-page-contact .cs-contact__pied             { animation-delay: 1380ms; }
+.cs-page-contact .cs-contact__col:nth-child(1) { animation-delay: 1250ms; }
+.cs-page-contact .cs-contact__col:nth-child(2) { animation-delay: 1410ms; }
+.cs-page-contact .cs-contact__reseaux          { animation-delay: 1570ms; }
+.cs-page-contact .cs-contact__pied             { animation-delay: 1730ms; }
 @keyframes cs-contact-monte {
   from { opacity: 0; transform: translateY(10px); }
 }
@@ -578,6 +578,10 @@ html:not([data-cs-vue]) .cs-liste {
   to { transform: scaleX(0); }
 }
 html.cs-contact-sortie .fixed-nav { transition-delay: 380ms, 0ms; }   /* = CS.config.transitions.contactSortie */
+
+/* Pendant que le panneau glisse, son curseur « Fermer » (position fixe, donc
+   emporte par le mouvement) reste cache. */
+.cs-contact.en-rideau .cs-curseur { opacity: 0; }
 
 /* Curseur « Fermer » : le fond n'a plus de curseur natif, les liens gardent le leur */
 @media (hover: hover) and (pointer: fine) {

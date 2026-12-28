@@ -2029,19 +2029,25 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
       .then(function () { el.style.clipPath = vers === OUVERT ? '' : vers; a.cancel(); });
   }
 
-  /* Fermeture de Contact : le panneau noir remonte d'un bloc jusqu'en haut de
-     l'ecran. A ce moment son contenu est deja efface : faire glisser le panneau
-     (transform) donne la meme image que le masquer par le bas, mais le
-     mouvement est pris en charge par le compositeur du navigateur. Il reste
-     fluide meme pendant que la page du dessous s'installe (mosaique, images),
-     la ou un clip-path anime sautait des images et semblait disparaitre d'un coup. */
-  function remonter(el) {
-    if (CS.reduit() || !el.animate) return fondre(el, 1, 0, 150);
-    var haut = 'translate3d(0,-100%,0)';
-    var a = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: haut }],
+  /* Panneau de Contact : il descend du haut de l'ecran a l'ouverture et y
+     remonte a la fermeture, d'un bloc (transform). Pendant ces mouvements son
+     contenu n'est pas encore — ou plus — affiche : faire glisser le panneau
+     donne la meme image que le devoiler par un masque, mais le mouvement est
+     pris en charge par le compositeur du navigateur. Il reste fluide pendant
+     que la page s'installe, la ou un clip-path anime (redessine a chaque
+     image) pouvait sauter des images ou faire clignoter le fond. */
+  var HAUT = 'translate3d(0,-100%,0)', POSE = 'translate3d(0,0,0)';
+  function glisser(el, de, vers) {
+    if (CS.reduit() || !el.animate) return fondre(el, de === HAUT ? 0 : 1, vers === HAUT ? 0 : 1, 150);
+    el.classList.add('en-rideau');
+    var a = el.animate([{ transform: de }, { transform: vers }],
       { duration: T.rideau, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
     return Promise.race([a.finished.catch(function () {}), CS.attendre(T.rideau + 150)])
-      .then(function () { el.style.transform = haut; a.cancel(); });
+      .then(function () {
+        el.style.transform = vers === POSE ? '' : vers;
+        if (vers === POSE) { el.style.willChange = ''; el.classList.remove('en-rideau'); }
+        a.cancel();
+      });
   }
 
   /* ---- Sortie des images en masque (vers une page projet) ----
@@ -2151,10 +2157,10 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
              (voir .cs-sous-rideau), et le logo central de l'accueil s'efface. */
           beforeLeave: function (data) {
             /* En mode sync, Barba a deja insere Contact dans le document : on
-               le referme tout de suite, sinon le panneau noir s'afficherait
-               en entier pendant que le logo s'efface. */
+               le range tout de suite au-dessus de l'ecran, sinon le panneau
+               noir s'afficherait en entier pendant que le logo s'efface. */
             var suivante = data.next && data.next.container;
-            if (suivante) { if (CS.reduit()) suivante.style.opacity = 0; else suivante.style.clipPath = FERME; }
+            if (suivante) { if (CS.reduit()) suivante.style.opacity = 0; else { suivante.style.willChange = 'transform'; suivante.style.transform = HAUT; } }
             var page = data.current.container;
             page.classList.add('cs-sous-rideau');
             var logo = page.querySelector('.cs-collage-logo');
@@ -2163,12 +2169,12 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
           leave: function () {},
           beforeEnter: function (data) {
             CS.navigationInterne = true;
-            if (!CS.reduit()) data.next.container.style.clipPath = FERME;
+            if (!CS.reduit()) data.next.container.style.transform = HAUT;
             else data.next.container.style.opacity = 0;
             majDocument(data);
             CS.entrer(data.next.container);
           },
-          enter: function (data) { return rideau(data.next.container, FERME, OUVERT); },
+          enter: function (data) { return glisser(data.next.container, HAUT, POSE); },
           after: function (data) {
             CS.sortir();                               // la page restee dessous
             data.next.container.style.opacity = '';
@@ -2196,7 +2202,7 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
           },
           leave: function (data) {
             return CS.attendre(CS.reduit() ? 0 : T.contactSortie)
-              .then(function () { return remonter(data.current.container); });
+              .then(function () { return glisser(data.current.container, POSE, HAUT); });
           },
           enter: function () {},
           after: function (data) {
