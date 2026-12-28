@@ -150,6 +150,8 @@ CS.config = {
     pages: ['archives'],
     source: '.cs-archive-source',          // Collection List « Bibliotheque » du Designer
     item: '.cs-archive-item',
+    image: '.cs-archive-item__img',        // grande image (focus)
+    vignette: '[data-vignette]',           // image legere (mosaique) ; facultative
     champs: { nom: '.cs-archive-item__nom', type: '.cs-archive-item__type', annee: '.cs-archive-item__annee' },
 
     base: 1440,                    // largeur de la maquette

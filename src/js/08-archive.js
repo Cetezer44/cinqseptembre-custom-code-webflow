@@ -22,10 +22,15 @@ CS.module('archive', CS.config.archive.pages, function (ctx) {
   if (!src) return;
   function texte(el, sel) { var e = sel && el.querySelector(sel); return e ? e.textContent.trim() : ''; }
   var refs = Array.prototype.map.call(src.querySelectorAll(A.item), function (el) {
-    var img = el.querySelector('img');
+    /* Deux images par reference : la grande (champ « Image principale »), affichee
+       en focus, et une vignette legere (champ « Vignette »), affichee dans la
+       mosaique. Sans vignette, la mosaique retombe sur la grande image. */
+    var img = el.querySelector(A.image) || el.querySelector('img');
+    var vig = el.querySelector(A.vignette);
     return {
       src: img ? (img.getAttribute('src') || '') : '',
       srcset: img ? img.getAttribute('srcset') : null,
+      vignette: vig ? (vig.getAttribute('src') || '') : '',
       nom: texte(el, A.champs.nom),
       type: texte(el, A.champs.type),
       annee: texte(el, A.champs.annee)
@@ -105,8 +110,12 @@ CS.module('archive', CS.config.archive.pages, function (ctx) {
           t._i = i;
           var img = t.firstChild, ref = refs[i];
           img.removeAttribute('srcset');
-          img.src = ref.src;
-          if (ref.srcset) { img.srcset = ref.srcset; img.sizes = Math.ceil(tw) + 'px'; }
+          if (ref.vignette) {
+            img.src = ref.vignette;
+          } else {
+            img.src = ref.src;
+            if (ref.srcset) { img.srcset = ref.srcset; img.sizes = Math.ceil(tw) + 'px'; }
+          }
           img.alt = ref.nom;
           t.setAttribute('aria-label', ref.nom);
         }
@@ -230,7 +239,16 @@ CS.module('archive', CS.config.archive.pages, function (ctx) {
     var ref = refs[i];
     courant = i;
     grande.removeAttribute('srcset');
-    grande.src = ref.src;
+    /* La vignette, deja en cache, s'affiche tout de suite ; la grande image la
+       remplace des qu'elle est chargee (sauf si on est passe a une autre). */
+    if (ref.vignette) {
+      grande.src = ref.vignette;
+      var hd = new Image();
+      hd.onload = function () { if (courant === i) grande.src = ref.src; };
+      hd.src = ref.src;
+    } else {
+      grande.src = ref.src;
+    }
     grande.alt = ref.nom;
     elNom.textContent = ref.nom;
     elType.textContent = ref.type;

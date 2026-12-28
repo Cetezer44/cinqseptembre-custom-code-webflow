@@ -1,6 +1,6 @@
 /*! Cinq Septembre — code personnalise du site
  *  Depot : github.com/Cetezer44/cinqseptembre-custom-code-webflow
- *  Genere par build.py le 2026-11-12 — ne pas editer ce fichier a la main.
+ *  Genere par build.py le 2026-12-28 — ne pas editer ce fichier a la main.
  */
 /* ---------- 01-base.css ---------- */
 /* ===== Socle commun =====
@@ -574,6 +574,11 @@ html:not([data-cs-vue]) .cs-liste {
   white-space: nowrap;
   padding: 0 !important;
 }
+
+/* Ses images ne sont jamais affichees : la mosaique cree les siennes. Sans
+   boite de rendu, une image en chargement differe (loading="lazy") n'est pas
+   telechargee ; sinon le navigateur chargerait ici toutes les grandes images. */
+.cs-archive-source img { display: none; }
 
 .cs-archive {
   position: fixed;
