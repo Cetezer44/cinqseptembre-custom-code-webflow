@@ -207,6 +207,14 @@ CS.config = {
   projet: {
     pages: ['projet'],
     hero: '.cs-projet-hero',
+    intro: '.cs-projet-intro__image',          // image d'introduction, qui prend la suite de l'image principale
+    attenteImage: 1200,            // ms — attente maximale du decodage d'une image avant son entree
+    suite: 800,                    // ms — l'image d'introduction part ce temps apres l'image principale
+    fondu: {
+      sections: '.cs-projet-hero, .projet-header, .rt-composants-photos .composant-photo, .cs-projet-suivant__lien',
+      dEmblee: '.cs-projet-hero, .projet-header',   // visibles a l'arrivee, sans fondu d'entree
+      marge: 0.15                  // part de la hauteur d'ecran a depasser pour apparaitre ou disparaitre
+    },
     blocs: '.rt-composants-photos .composant-photo',   // blocs de photos devoiles au defilement
     seuil: 0.12,                   // part du bloc visible avant qu'il se devoile
     decalage: 140,                 // ms — ecart entre deux images d'un meme bloc

@@ -718,18 +718,24 @@ html:not([data-cs-vue]) .cs-liste {
    simplement affichee. */
 
 /* ---- Haut de page ----
-   A l'arrivee, dans l'ordre : l'image principale se devoile de bas en haut,
-   puis le titre et les credits montent, puis l'image d'introduction se
-   devoile a son tour. */
-.cs-projet-hero[data-entree="masque"] .cs-projet-hero__image { clip-path: inset(100% 0 0 0); }
+   A l'arrivee : l'image principale se devoile de haut en bas, le titre et les
+   credits montent, puis l'image d'introduction, juste dessous, se devoile a
+   son tour de haut en bas, dans la continuite de la premiere. La classe
+   est-entre est posee par le JS une fois l'image decodee. */
+.cs-projet-hero[data-entree="masque"] .cs-projet-hero__image,
+.cs-projet-intro__image[data-entree="masque"] { clip-path: inset(0 0 100% 0); }
 .cs-projet-hero[data-entree="masque"] .cs-projet-hero__img { transform: scale(1.12); }
 .cs-projet-hero[data-entree="masque"].est-entre .cs-projet-hero__image {
   clip-path: inset(0 0 0 0);
-  transition: clip-path 1000ms var(--cs-ease-in-out) 150ms;
+  transition: clip-path 1000ms var(--cs-ease-in-out);
 }
 .cs-projet-hero[data-entree="masque"].est-entre .cs-projet-hero__img {
   transform: scale(1);
-  transition: transform 1300ms var(--cs-ease-out) 150ms;
+  transition: transform 1300ms var(--cs-ease-out);
+}
+.cs-projet-intro__image[data-entree="masque"].est-entre {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1100ms var(--cs-ease-in-out);
 }
 
 .cs-projet-hero[data-entree] .cs-projet-hero__titre,
@@ -749,11 +755,6 @@ html:not([data-cs-vue]) .cs-liste {
 .cs-projet-anime .projet-description { animation: cs-projet-monte 900ms var(--cs-ease-out) 900ms both; }
 @keyframes cs-projet-monte { from { opacity: 0; transform: translateY(18px); } }
 
-/* Image d'introduction : elle attend que l'image principale et les textes
-   soient entres, puis se devoile de bas en haut comme l'image principale. */
-.cs-projet-anime .cs-projet-intro__image { animation: cs-projet-intro 1000ms var(--cs-ease-in-out) 1300ms both; }
-@keyframes cs-projet-intro { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-
 /* le masque s'ouvre de haut en bas, image par image (--cs-d pose par le JS) */
 .cs-projet-anime .rt-composants-photos .composant-photo > * {
   clip-path: inset(0 0 100% 0);
@@ -761,13 +762,19 @@ html:not([data-cs-vue]) .cs-liste {
 }
 .cs-projet-anime .rt-composants-photos .composant-photo.est-devoile > * { clip-path: inset(0 0 0 0); }
 
+/* ---- Sections en fondu au defilement (classes posees par 08b-projet.js) ----
+   Transition a courbe douce, jamais pilotee par la position du defilement. */
+.cs-fondu { opacity: 0; transition: opacity 1200ms cubic-bezier(.45, 0, .15, 1); }
+.cs-fondu.est-visible { opacity: 1; }
+/* les blocs de photos apparaissent en fondu : leur masque image par image est neutralise */
+.cs-projet-anime .rt-composants-photos .cs-fondu > * { clip-path: none; }
+
 /* ---- Glissement des images dans leur cadre (transform pose par le JS) ---- */
 .cs-projet-parallaxe .photo-slot { overflow: hidden; }
 .cs-projet-parallaxe .photo-slot > img { will-change: transform; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cs-projet-anime .projet-description,
-  .cs-projet-anime .cs-projet-intro__image { animation: none; }
+  .cs-projet-anime .projet-description { animation: none; }
 }
 
 /* ---------- 09-pointeur.css ---------- */

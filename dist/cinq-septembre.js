@@ -216,6 +216,14 @@ CS.config = {
   projet: {
     pages: ['projet'],
     hero: '.cs-projet-hero',
+    intro: '.cs-projet-intro__image',          // image d'introduction, qui prend la suite de l'image principale
+    attenteImage: 1200,            // ms — attente maximale du decodage d'une image avant son entree
+    suite: 800,                    // ms — l'image d'introduction part ce temps apres l'image principale
+    fondu: {
+      sections: '.cs-projet-hero, .projet-header, .rt-composants-photos .composant-photo, .cs-projet-suivant__lien',
+      dEmblee: '.cs-projet-hero, .projet-header',   // visibles a l'arrivee, sans fondu d'entree
+      marge: 0.15                  // part de la hauteur d'ecran a depasser pour apparaitre ou disparaitre
+    },
     blocs: '.rt-composants-photos .composant-photo',   // blocs de photos devoiles au defilement
     seuil: 0.12,                   // part du bloc visible avant qu'il se devoile
     decalage: 140,                 // ms — ecart entre deux images d'un meme bloc
@@ -1714,16 +1722,77 @@ CS.module('archive', CS.config.archive.pages, function (ctx) {
 CS.module('projet', CS.config.projet.pages, function (ctx) {
   var P = CS.config.projet, page = ctx.conteneur, reduit = CS.reduit();
 
-  /* ---- 1. Haut de page ---- */
-  var hero = page.querySelector(P.hero);
-  if (hero && !reduit) {
-    hero.setAttribute('data-entree', 'masque');
-    void hero.offsetWidth;
-    hero.classList.add('est-entre');
-  }
-
   if (reduit) return;
   page.classList.add('cs-projet-anime');
+  var vivant = true;
+  ctx.aLaSortie(function () { vivant = false; });
+
+  /* Une image n'entre en scene qu'une fois decodee (dans la limite de `max`) :
+     sinon le masque s'ouvre sur un cadre vide et l'image surgit d'un coup. */
+  function prete(img, max) {
+    if (!img) return Promise.resolve();
+    img.loading = 'eager';
+    var p = img.decode ? img.decode().catch(function () {}) :
+      new Promise(function (r) {
+        if (img.complete) return r();
+        img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true });
+      });
+    return Promise.race([p, CS.attendre(max)]);
+  }
+
+  /* ---- 1. Haut de page ----
+     L'image principale se devoile de haut en bas ; le titre et les credits
+     montent pendant ce temps ; l'image d'introduction, juste dessous, prend
+     la suite du meme mouvement quand l'image principale finit de s'ouvrir. */
+  var hero = page.querySelector(P.hero), intro = page.querySelector(P.intro);
+  if (hero) hero.setAttribute('data-entree', 'masque');
+  if (intro) intro.setAttribute('data-entree', 'masque');
+  void page.offsetWidth;                        // fige l'etat masque avant de lancer
+  var imgIntro = intro && intro.querySelector('img');
+  var introPrete = prete(imgIntro, P.attenteImage + P.suite);
+  prete(hero && hero.querySelector('img'), P.attenteImage).then(function () {
+    if (!vivant) return;
+    if (hero) hero.classList.add('est-entre');
+    return Promise.all([CS.attendre(hero ? P.suite : 0), introPrete]);
+  }).then(function () {
+    if (vivant && intro) intro.classList.add('est-entre');
+  });
+
+  /* ---- 1 bis. Sections en fondu au defilement ----
+     Chaque section (haut de page, introduction, composants du Rich Text,
+     projet suivant) apparait en opacite quand son contenu depasse de 15 % le
+     bas de l'ecran, et disparait de la meme facon par le haut (et inversement
+     en remontant). La mesure se fait sur le contenu : les marges interieures
+     de la section sont deduites. L'opacite n'est pas liee au defilement, c'est
+     une transition. Le haut de page et l'introduction sont visibles d'emblee :
+     leur entree est jouee par les masques ci-dessus.
+     Tout est pose ici, de facon synchrone a l'arrivee sur la page : aucune
+     section n'a le temps d'etre affichee avant d'etre masquee. */
+  if ('IntersectionObserver' in window) {
+    var F = P.fondu, sections = Array.prototype.slice.call(page.querySelectorAll(F.sections)), observateurs = [], tf;
+    var basculer = function (entrees) {
+      entrees.forEach(function (e) { e.target.classList.toggle('est-visible', e.isIntersecting); });
+    };
+    var observer = function () {
+      observateurs.forEach(function (o) { o.disconnect(); });
+      observateurs = [];
+      var h = window.innerHeight, m = Math.round(h * F.marge), max = Math.round(h * 0.4);
+      sections.forEach(function (el) {
+        var st = getComputedStyle(el);
+        var haut = Math.min(max, m + (parseFloat(st.paddingBottom) || 0));
+        var bas = Math.min(max, m + (parseFloat(st.paddingTop) || 0));
+        var o = new IntersectionObserver(basculer, { rootMargin: '-' + haut + 'px 0px -' + bas + 'px 0px' });
+        o.observe(el); observateurs.push(o);
+      });
+    };
+    sections.forEach(function (el) {
+      el.classList.add('cs-fondu');
+      if (el.matches(F.dEmblee)) el.classList.add('est-visible');
+    });
+    observer();
+    ctx.ecoute(window, 'resize', function () { clearTimeout(tf); tf = setTimeout(observer, 200); }, { passive: true });
+    ctx.aLaSortie(function () { clearTimeout(tf); observateurs.forEach(function (o) { o.disconnect(); }); });
+  }
 
   /* ---- 2. Blocs de photos : devoiles quand ils entrent a l'ecran ---- */
   var blocs = Array.prototype.slice.call(page.querySelectorAll(P.blocs));
@@ -1830,7 +1899,8 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
      Toutes les images visibles de la mosaique ou de la vue liste disparaissent
      sous un masque qui descend du haut vers le bas, l'une apres l'autre (de
      haut en bas, puis de gauche a droite). On masque le cadre et non l'image,
-     pour que son fond disparaisse avec elle. */
+     pour que son fond disparaisse avec elle. En vue liste, le titre de chaque
+     projet disparait de la meme facon, en meme temps que son image. */
   function sortirImages(page) {
     if (CS.reduit() || !page.animate) return Promise.resolve();
     if (CS.collage && CS.collage.figer) CS.collage.figer();
@@ -1844,8 +1914,14 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
       .sort(function (a, b) { return (a.r.top - b.r.top) || (a.r.left - b.r.left); });
     if (!cadres.length) return Promise.resolve();
     cadres.forEach(function (o, i) {
-      o.el.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(100% 0 0 0)' }],
-        { duration: M.duree, delay: i * M.decalage, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' });
+      var cibles = [o.el];
+      /* vue liste : le titre du projet part avec son image, au meme instant */
+      var carte = o.el.closest('.cs-liste__carte'), nom = carte && carte.querySelector('.cs-liste__nom');
+      if (nom) cibles.push(nom);
+      cibles.forEach(function (el) {
+        el.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(100% 0 0 0)' }],
+          { duration: M.duree, delay: i * M.decalage, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' });
+      });
     });
     return CS.attendre(M.duree + M.decalage * (cadres.length - 1) + 30);
   }

@@ -48,7 +48,8 @@
      Toutes les images visibles de la mosaique ou de la vue liste disparaissent
      sous un masque qui descend du haut vers le bas, l'une apres l'autre (de
      haut en bas, puis de gauche a droite). On masque le cadre et non l'image,
-     pour que son fond disparaisse avec elle. */
+     pour que son fond disparaisse avec elle. En vue liste, le titre de chaque
+     projet disparait de la meme facon, en meme temps que son image. */
   function sortirImages(page) {
     if (CS.reduit() || !page.animate) return Promise.resolve();
     if (CS.collage && CS.collage.figer) CS.collage.figer();
@@ -62,8 +63,14 @@
       .sort(function (a, b) { return (a.r.top - b.r.top) || (a.r.left - b.r.left); });
     if (!cadres.length) return Promise.resolve();
     cadres.forEach(function (o, i) {
-      o.el.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(100% 0 0 0)' }],
-        { duration: M.duree, delay: i * M.decalage, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' });
+      var cibles = [o.el];
+      /* vue liste : le titre du projet part avec son image, au meme instant */
+      var carte = o.el.closest('.cs-liste__carte'), nom = carte && carte.querySelector('.cs-liste__nom');
+      if (nom) cibles.push(nom);
+      cibles.forEach(function (el) {
+        el.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(100% 0 0 0)' }],
+          { duration: M.duree, delay: i * M.decalage, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' });
+      });
     });
     return CS.attendre(M.duree + M.decalage * (cadres.length - 1) + 30);
   }
