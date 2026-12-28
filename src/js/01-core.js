@@ -196,8 +196,8 @@ CS.config = {
   lettres: {
     actif: true,
     /* liens du menu, de Contact, bascule de vue ; sur la page projet : le mot
-       « Suivant » du slider */
-    selecteur: '.cs-nav__lien, .cs-contact a, .cs-vue-bascule, .cp-5__suivant button > span',
+       « Suivant » du slider et le nom du projet suivant (au survol de tout le lien) */
+    selecteur: '.cs-nav__lien, .cs-contact a, .cs-vue-bascule, .cp-5__suivant button > span, .cs-projet-suivant__nom',
     duree: 420,                    // ms — course d'une lettre
     decalage: 16                   // ms — ecart entre deux lettres
   },
