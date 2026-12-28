@@ -238,7 +238,8 @@ CS.config = {
     /* Contact : le panneau noir descend du haut comme un rideau, et remonte
        quand on quitte la page. Meme duree et meme courbe que la descente de
        la barre de navigation (01-base.css), pour qu'ils bougent ensemble. */
-    rideau: 900,                   // ms
+    rideau: 1200,                  // ms (= --cs-rideau dans 01-base.css)
+    contactSortie: 380,            // ms — le contenu de Contact s'efface avant que le rideau remonte
     logo: 200,                     // ms — le logo central de l'accueil s'efface avant le rideau
     /* Vers une page projet, depuis l'accueil ou la page Projets : toutes les
        images a l'ecran disparaissent sous un masque qui descend, l'une apres

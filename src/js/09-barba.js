@@ -39,7 +39,7 @@
   function rideau(el, de, vers) {
     if (CS.reduit() || !el.animate) return fondre(el, de === FERME ? 0 : 1, vers === FERME ? 0 : 1, 150);
     var a = el.animate([{ clipPath: de }, { clipPath: vers }],
-      { duration: T.rideau, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'forwards' });
+      { duration: T.rideau, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
     return Promise.race([a.finished.catch(function () {}), CS.attendre(T.rideau + 150)])
       .then(function () { el.style.clipPath = vers === OUVERT ? '' : vers; a.cancel(); });
   }
@@ -172,16 +172,28 @@
           name: 'contact-ferme',
           sync: true,
           from: { namespace: ['contact'] },
+          /* Sortie en deux temps : le contenu de Contact s'efface bloc apres
+             bloc et le filet se retire (07-contact.css, classe est-sortie),
+             puis le rideau remonte. La barre de navigation attend le rideau
+             pour remonter avec lui (classe cs-contact-sortie sur <html>). */
           beforeEnter: function (data) {
             CS.navigationInterne = true;
+            if (!CS.reduit()) {
+              document.documentElement.classList.add('cs-contact-sortie');
+              data.current.container.classList.add('est-sortie');
+            }
             data.next.container.classList.add('cs-sous-rideau');
             majDocument(data);
             CS.entrer(data.next.container);
           },
-          leave: function (data) { return rideau(data.current.container, OUVERT, FERME); },
+          leave: function (data) {
+            return CS.attendre(CS.reduit() ? 0 : T.contactSortie)
+              .then(function () { return rideau(data.current.container, OUVERT, FERME); });
+          },
           enter: function () {},
           after: function (data) {
             CS.sortir();                               // Contact
+            document.documentElement.classList.remove('cs-contact-sortie');
             data.next.container.classList.remove('cs-sous-rideau');
             relancerWebflow();
           }

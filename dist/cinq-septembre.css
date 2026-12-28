@@ -10,6 +10,8 @@
   --cs-ease-out:    cubic-bezier(0.23, 1, 0.32, 1);     /* entrees, arrivees */
   --cs-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);    /* deplacements a l'ecran */
   --cs-ease-doux:   cubic-bezier(0.32, 0.72, 0, 1);     /* glissements longs */
+  --cs-ease-rideau: cubic-bezier(0.65, 0, 0.35, 1);     /* rideau de Contact et barre de navigation : depart et arrivee en douceur */
+  --cs-rideau: 1200ms;                                  /* meme duree que CS.config.transitions.rideau */
 
   --cs-blanc: #ffffff;
   --cs-noir:  #000000;
@@ -31,13 +33,13 @@ body { transition: background-color 400ms ease; }
 /* Contact arrive en rideau par-dessus la page en place : le fond de page ne
    doit passer au noir qu'une fois le rideau descendu, sinon tout noircirait
    d'un coup derriere lui. */
-html.cs-page-contact, html.cs-page-contact body { transition: background-color 0s linear 900ms; }
+html.cs-page-contact, html.cs-page-contact body { transition: background-color 0s linear var(--cs-rideau); }
 
 /* La barre de navigation reste en place d'une page a l'autre (elle est hors du
    conteneur Barba). Sur Contact elle descend au milieu de l'ecran : la
    transition est declaree ici pour jouer dans les deux sens. */
 .fixed-nav {
-  transition: transform 900ms var(--cs-ease-in-out), opacity 500ms ease;
+  transition: transform var(--cs-rideau) var(--cs-ease-rideau), opacity 500ms ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .fixed-nav { transition: opacity 200ms ease; }
@@ -510,27 +512,55 @@ html:not([data-cs-vue]) .cs-liste {
   transform: translateY(calc(40vh - 35px));       /* 35 px = milieu de la barre */
 }
 
+/* Le filet : discret (blanc a 22 %), il se trace de gauche a droite pendant
+   que la barre finit de descendre. */
+.cs-contact .cs-contact__filet { background-color: rgba(255, 255, 255, 0.22); }
 .cs-page-contact .cs-contact__filet {
   transform-origin: left center;
-  animation: cs-contact-filet 900ms var(--cs-ease-in-out) 250ms both;
+  animation: cs-contact-filet 1400ms var(--cs-ease-rideau) 450ms both;
 }
 @keyframes cs-contact-filet {
   from { transform: scaleX(0); }
 }
 
-/* Le contenu monte de quelques pixels, bloc apres bloc */
+/* Entree : le contenu monte de quelques pixels, bloc apres bloc, une fois la
+   barre presque posee. Mouvement court, duree longue, blocs bien espaces. */
 .cs-page-contact .cs-contact__reseaux,
 .cs-page-contact .cs-contact__col,
 .cs-page-contact .cs-contact__pied {
-  animation: cs-contact-monte 700ms var(--cs-ease-out) both;
+  animation: cs-contact-monte 1200ms var(--cs-ease-out) both;
 }
-.cs-page-contact .cs-contact__col:nth-child(1) { animation-delay: 600ms; }
-.cs-page-contact .cs-contact__col:nth-child(2) { animation-delay: 680ms; }
-.cs-page-contact .cs-contact__reseaux          { animation-delay: 760ms; }
-.cs-page-contact .cs-contact__pied             { animation-delay: 840ms; }
+.cs-page-contact .cs-contact__col:nth-child(1) { animation-delay: 900ms; }
+.cs-page-contact .cs-contact__col:nth-child(2) { animation-delay: 1060ms; }
+.cs-page-contact .cs-contact__reseaux          { animation-delay: 1220ms; }
+.cs-page-contact .cs-contact__pied             { animation-delay: 1380ms; }
 @keyframes cs-contact-monte {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(10px); }
 }
+
+/* Sortie (classe posee par 09-barba.js) : les blocs s'effacent dans l'ordre
+   inverse, le filet se retire, puis le rideau remonte. La barre de navigation
+   attend le rideau pour remonter avec lui. */
+.cs-contact.est-sortie .cs-contact__reseaux,
+.cs-contact.est-sortie .cs-contact__col,
+.cs-contact.est-sortie .cs-contact__pied {
+  animation: cs-contact-part 520ms var(--cs-ease-rideau) both;
+}
+.cs-contact.est-sortie .cs-contact__pied             { animation-delay: 0ms; }
+.cs-contact.est-sortie .cs-contact__reseaux          { animation-delay: 90ms; }
+.cs-contact.est-sortie .cs-contact__col:nth-child(2) { animation-delay: 180ms; }
+.cs-contact.est-sortie .cs-contact__col:nth-child(1) { animation-delay: 270ms; }
+@keyframes cs-contact-part {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+.cs-contact.est-sortie .cs-contact__filet {
+  transform-origin: left center;
+  animation: cs-contact-filet-part 900ms var(--cs-ease-rideau) 120ms both;
+}
+@keyframes cs-contact-filet-part {
+  to { transform: scaleX(0); }
+}
+html.cs-contact-sortie .fixed-nav { transition-delay: 380ms, 0ms; }   /* = CS.config.transitions.contactSortie */
 
 /* Curseur « Fermer » : le fond n'a plus de curseur natif, les liens gardent le leur */
 @media (hover: hover) and (pointer: fine) {
@@ -539,7 +569,8 @@ html:not([data-cs-vue]) .cs-liste {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cs-page-contact .cs-contact__filet { animation: none; }
+  .cs-page-contact .cs-contact__filet,
+  .cs-contact.est-sortie .cs-contact__filet { animation: none; }
   .cs-page-contact .cs-contact__reseaux,
   .cs-page-contact .cs-contact__col,
   .cs-page-contact .cs-contact__pied { animation: cs-contact-fondu 300ms ease both; animation-delay: 0ms; }

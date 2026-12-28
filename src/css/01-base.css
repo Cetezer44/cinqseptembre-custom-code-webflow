@@ -5,6 +5,8 @@
   --cs-ease-out:    cubic-bezier(0.23, 1, 0.32, 1);     /* entrees, arrivees */
   --cs-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);    /* deplacements a l'ecran */
   --cs-ease-doux:   cubic-bezier(0.32, 0.72, 0, 1);     /* glissements longs */
+  --cs-ease-rideau: cubic-bezier(0.65, 0, 0.35, 1);     /* rideau de Contact et barre de navigation : depart et arrivee en douceur */
+  --cs-rideau: 1200ms;                                  /* meme duree que CS.config.transitions.rideau */
 
   --cs-blanc: #ffffff;
   --cs-noir:  #000000;
@@ -26,13 +28,13 @@ body { transition: background-color 400ms ease; }
 /* Contact arrive en rideau par-dessus la page en place : le fond de page ne
    doit passer au noir qu'une fois le rideau descendu, sinon tout noircirait
    d'un coup derriere lui. */
-html.cs-page-contact, html.cs-page-contact body { transition: background-color 0s linear 900ms; }
+html.cs-page-contact, html.cs-page-contact body { transition: background-color 0s linear var(--cs-rideau); }
 
 /* La barre de navigation reste en place d'une page a l'autre (elle est hors du
    conteneur Barba). Sur Contact elle descend au milieu de l'ecran : la
    transition est declaree ici pour jouer dans les deux sens. */
 .fixed-nav {
-  transition: transform 900ms var(--cs-ease-in-out), opacity 500ms ease;
+  transition: transform var(--cs-rideau) var(--cs-ease-rideau), opacity 500ms ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .fixed-nav { transition: opacity 200ms ease; }
