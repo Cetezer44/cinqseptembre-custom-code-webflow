@@ -219,8 +219,8 @@ CS.config = {
     texte: {
       titre: '.cs-projet-hero__titre',
       colonnes: '.cs-projet-hero__credits > *',
-      departTitre: 800,            // ms — premiere lettre du titre
-      pasTitre: 38,                // ms — ecart entre deux lettres du titre
+      departTitre: 800,            // ms — premier mot du titre
+      pasTitre: 150,               // ms — ecart entre deux mots du titre
       departColonnes: 1500,        // ms — premiere ligne de la premiere colonne
       pasColonne: 240,             // ms — ecart entre deux colonnes
       pasLigne: 90,                // ms — ecart entre deux lignes d'une colonne
