@@ -767,7 +767,7 @@ html.cs-contact-sortie .fixed-nav { transition-delay: 380ms, 0ms; }   /* = CS.co
 
 /* ---- Haut de page ----
    A l'arrivee, dans l'ordre : l'image principale se devoile de haut en bas ;
-   le titre apparait en masque, ligne par ligne ; les autres textes suivent,
+   le titre apparait lettre par lettre ; les autres textes suivent,
    ligne par ligne et colonne apres colonne ; l'image d'introduction, juste
    dessous, se devoile enfin de haut en bas. La classe est-entre est posee par
    le JS une fois l'image decodee ; les delais de chaque ligne aussi. */
@@ -803,6 +803,20 @@ html.cs-contact-sortie .fixed-nav { transition-delay: 380ms, 0ms; }   /* = CS.co
   transform: translateY(125%);
   will-change: transform;
 }
+/* Titre : lettre par lettre, chaque lettre entre par le haut de son masque
+   (meme mouvement que la jumelle des liens du menu au survol). */
+.cs-lettre {
+  display: inline-block;
+  vertical-align: top;
+  clip-path: inset(-0.14em -0.06em -0.14em -0.06em);
+}
+.cs-lettre__int {
+  display: inline-block;
+  vertical-align: top;
+  transform: translateY(-130%);
+  will-change: transform;
+}
+.cs-projet-hero.est-entre .cs-lettre__int,
 .cs-projet-hero.est-entre .cs-ligne__int {
   transform: translateY(0);
   transition-property: transform;

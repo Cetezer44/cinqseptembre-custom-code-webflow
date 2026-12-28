@@ -35,7 +35,7 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
 
   /* ---- 1. Haut de page ----
      Dans l'ordre : l'image principale se devoile de haut en bas ; le titre
-     apparait en masque, ligne par ligne ; les autres textes suivent, ligne par
+     apparait lettre par lettre, comme au survol des liens du menu ; les autres textes suivent, ligne par
      ligne et colonne apres colonne ; l'image d'introduction se devoile enfin,
      dans la continuite de l'image principale. Reglages : CS.config.projet. */
   var hero = page.querySelector(P.hero), intro = page.querySelector(P.intro);
@@ -93,6 +93,34 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
     decoupes.push({ el: el, brut: brut });
     return base + Math.max(0, rang - 1) * pas + P.texte.duree;
   }
+  /* Decoupe un titre en lettres : chacune entre par le haut de son masque,
+     l'une apres l'autre, comme au survol des liens du menu. Les lettres sont
+     groupees par mot, pour qu'un retour a la ligne ne coupe jamais un mot. */
+  function decouperLettres(el, base, pas) {
+    var brut = el.textContent, texte = brut.replace(/\s+/g, ' ').trim();
+    if (el.children.length || !texte) { el.classList.add('cs-lignes'); return 0; }
+    el.textContent = '';
+    var n = 0;
+    texte.split(' ').forEach(function (mot, i) {
+      if (i) el.appendChild(document.createTextNode(' '));
+      var m = document.createElement('span');
+      m.className = 'cs-mot';
+      Array.from(mot).forEach(function (c) {
+        var masque = document.createElement('span'), a = document.createElement('span');
+        masque.className = 'cs-lettre';
+        a.className = 'cs-lettre__int';
+        a.textContent = c;
+        a.style.transitionDelay = (base + n * pas) + 'ms';
+        n++;
+        masque.appendChild(a); m.appendChild(masque);
+      });
+      el.appendChild(m);
+    });
+    el.classList.add('cs-lignes');
+    el.setAttribute('aria-label', texte);
+    decoupes.push({ el: el, brut: brut });
+    return base + Math.max(0, n - 1) * pas + P.texte.duree;
+  }
   /* Une fois tout entre, le texte d'origine reprend sa place : il se remet a
      passer a la ligne librement si la fenetre change de taille. */
   function recoudre() {
@@ -111,7 +139,7 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
     if (hero) {
       var X = P.texte, fin = 0;
       var titre = hero.querySelector(X.titre);
-      if (titre) fin = Math.max(fin, decouper(titre, X.departTitre, X.pasTitre));
+      if (titre) fin = Math.max(fin, decouperLettres(titre, X.departTitre, X.pasTitre));
       Array.prototype.forEach.call(hero.querySelectorAll(X.colonnes), function (col, c) {
         fin = Math.max(fin, decouper(col, X.departColonnes + c * X.pasColonne, X.pasLigne));
       });
