@@ -221,7 +221,7 @@ CS.config = {
     suite: 800,                    // ms — l'image d'introduction part ce temps apres l'image principale
     fondu: {
       sections: '.cs-projet-hero, .projet-header, .rt-composants-photos .composant-photo, .cs-projet-suivant__lien',
-      dEmblee: '.cs-projet-hero, .projet-header',   // visibles a l'arrivee, sans fondu d'entree
+      dEmblee: '.cs-projet-hero, .projet-header',   // visibles des l'arrivee : ne s'effacent que par le haut
       marge: 0.15                  // part de la hauteur d'ecran a depasser pour apparaitre ou disparaitre
     },
     blocs: '.rt-composants-photos .composant-photo',   // blocs de photos devoiles au defilement
@@ -1781,7 +1781,11 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
         var st = getComputedStyle(el);
         var haut = Math.min(max, m + (parseFloat(st.paddingBottom) || 0));
         var bas = Math.min(max, m + (parseFloat(st.paddingTop) || 0));
-        var o = new IntersectionObserver(basculer, { rootMargin: '-' + haut + 'px 0px -' + bas + 'px 0px' });
+        /* haut de page et introduction : jamais masques par le bas (ils sont la
+           des l'arrivee, l'introduction depasse a peine en bas d'ecran) ; ils
+           ne font que disparaitre et revenir par le haut */
+        var marges = el.matches(F.dEmblee) ? '-' + haut + 'px 0px 100000px 0px' : '-' + haut + 'px 0px -' + bas + 'px 0px';
+        var o = new IntersectionObserver(basculer, { rootMargin: marges });
         o.observe(el); observateurs.push(o);
       });
     };

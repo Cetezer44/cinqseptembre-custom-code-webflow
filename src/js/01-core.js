@@ -212,7 +212,7 @@ CS.config = {
     suite: 800,                    // ms — l'image d'introduction part ce temps apres l'image principale
     fondu: {
       sections: '.cs-projet-hero, .projet-header, .rt-composants-photos .composant-photo, .cs-projet-suivant__lien',
-      dEmblee: '.cs-projet-hero, .projet-header',   // visibles a l'arrivee, sans fondu d'entree
+      dEmblee: '.cs-projet-hero, .projet-header',   // visibles des l'arrivee : ne s'effacent que par le haut
       marge: 0.15                  // part de la hauteur d'ecran a depasser pour apparaitre ou disparaitre
     },
     blocs: '.rt-composants-photos .composant-photo',   // blocs de photos devoiles au defilement

@@ -73,7 +73,11 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
         var st = getComputedStyle(el);
         var haut = Math.min(max, m + (parseFloat(st.paddingBottom) || 0));
         var bas = Math.min(max, m + (parseFloat(st.paddingTop) || 0));
-        var o = new IntersectionObserver(basculer, { rootMargin: '-' + haut + 'px 0px -' + bas + 'px 0px' });
+        /* haut de page et introduction : jamais masques par le bas (ils sont la
+           des l'arrivee, l'introduction depasse a peine en bas d'ecran) ; ils
+           ne font que disparaitre et revenir par le haut */
+        var marges = el.matches(F.dEmblee) ? '-' + haut + 'px 0px 100000px 0px' : '-' + haut + 'px 0px -' + bas + 'px 0px';
+        var o = new IntersectionObserver(basculer, { rootMargin: marges });
         o.observe(el); observateurs.push(o);
       });
     };
