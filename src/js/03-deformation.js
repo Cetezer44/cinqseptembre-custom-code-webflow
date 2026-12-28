@@ -15,7 +15,10 @@
 CS.creerDeformation = function (canvas, auChargement) {
   var gl = null;
   try {
-    gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, powerPreference: 'low-power' });
+    /* Alpha premultiplie de bout en bout (contexte, sortie du shader, fusion) :
+       avec un alpha droit, les pixels adoucis du bord d'une image ressortaient
+       assombris, d'ou un fin trait noir autour de chaque image. */
+    gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' });
   } catch (e) {}
   if (!gl) return null;
 
@@ -43,7 +46,7 @@ CS.creerDeformation = function (canvas, auChargement) {
     '  float rc = uCase.z/max(uCase.w, 1.0);' +
     '  float ri = uImage.x/max(uImage.y, 1.0);' +
     '  if (ri > rc) uv.x = 0.5 + (uv.x-0.5)*rc/ri; else uv.y = 0.5 + (uv.y-0.5)*ri/rc;' +
-    '  gl_FragColor = vec4(texture2D(uTexture, clamp(uv, 0.0, 1.0)).rgb, a);' +
+    '  gl_FragColor = vec4(texture2D(uTexture, clamp(uv, 0.0, 1.0)).rgb*a, a);' +
     '}';
 
   function shader(type, source) {
@@ -71,7 +74,7 @@ CS.creerDeformation = function (canvas, auChargement) {
   gl.uniform1i(U.uTexture, 0);
   gl.clearColor(0, 0, 0, 0);
   gl.enable(gl.BLEND);
-  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   /* ---- Textures, une par adresse d'image ---- */
   var textures = {}, vivant = true, enCours = 0, largeur = 1, hauteur = 1, densite = 1;
