@@ -777,3 +777,65 @@ html:not([data-cs-vue]) .cs-liste {
 @media (prefers-reduced-motion: reduce) {
   .cs-projet-anime .projet-description { animation: none; }
 }
+
+/* ---------- 09-pointeur.css ---------- */
+/* ===== Pointeur =====
+   Rond de 8 px en mode difference, qui remplace le curseur natif (souris
+   uniquement). Le transform de suivi est pose par le JS sur .cs-pointeur ;
+   les transitions sont jouees sur ses enfants, pour ne pas s'y melanger. */
+.cs-pointeur {
+  --cs-pointeur-rond: 8px;      /* diametre du rond */
+  --cs-pointeur-cercle: 40px;   /* diametre du cercle au survol */
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;               /* au-dessus de tout, loader compris */
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  color: #fff;                  /* blanc : en difference, il inverse ce qu'il recouvre */
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.cs-pointeur.est-visible { opacity: 1; }
+
+.cs-pointeur__rond,
+.cs-pointeur__cercle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.cs-pointeur__rond {
+  width: var(--cs-pointeur-rond);
+  height: var(--cs-pointeur-rond);
+  background: currentColor;
+}
+/* Le cercle part de la taille du rond et grandit : on anime sa taille plutot
+   qu'une echelle, pour que le contour garde 1 px du debut a la fin. */
+.cs-pointeur__cercle {
+  box-sizing: border-box;
+  width: var(--cs-pointeur-rond);
+  height: var(--cs-pointeur-rond);
+  border: 1px solid currentColor;
+  opacity: 0;
+  transition: width 450ms var(--cs-ease-out), height 450ms var(--cs-ease-out), opacity 250ms ease;
+}
+.cs-pointeur.est-survol .cs-pointeur__cercle {
+  width: var(--cs-pointeur-cercle);
+  height: var(--cs-pointeur-cercle);
+  opacity: 1;
+}
+
+/* Le curseur natif s'efface des que le rond a pris le relais (classe posee par
+   le JS au premier mouvement de souris). */
+@media (hover: hover) and (pointer: fine) {
+  html.cs-a-pointeur,
+  html.cs-a-pointeur * { cursor: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-pointeur__cercle { transition: opacity 150ms ease; }
+}

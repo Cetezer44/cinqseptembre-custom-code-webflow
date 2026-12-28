@@ -216,6 +216,14 @@ CS.config = {
   },
 
   /* ---- Transitions de page (Barba) ---- */
+  /* ---- Pointeur (souris uniquement) ----
+     Un rond blanc en mode difference remplace le curseur natif sur tout le
+     site. Au survol d'un element cliquable, un cercle de 1 px grandit autour. */
+  pointeur: {
+    actif: true,
+    survol: 'a, button, [role="button"], input, select, textarea, label, summary, .w-button, .cs-archive__tuile, [data-pointeur]'
+  },
+
   transitions: {
     actif: true,
     sortie: 300,                   // ms — fondu de la page qui part
