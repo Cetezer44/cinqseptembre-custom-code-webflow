@@ -136,6 +136,11 @@
              reste de la page s'efface, puis la page projet joue son entree
              (image principale, textes, image d'introduction : 08b-projet). */
           name: 'projet-ouvre',
+          /* Pas depuis Contact : fermer Contact au-dessus d'une page projet doit
+             jouer contact-ferme (le panneau noir remonte). Sans cette regle,
+             c'est cette transition-ci, declaree en premier, qui l'emportait et
+             le panneau s'effacait d'un coup. */
+          from: { custom: function (data) { return !data.current || data.current.namespace !== 'contact'; } },
           to: { namespace: ['projet'] },
           leave: function (data) {
             var page = data.current.container;
