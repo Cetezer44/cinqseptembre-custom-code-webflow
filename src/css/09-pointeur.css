@@ -31,7 +31,11 @@
   width: var(--cs-pointeur-rond);
   height: var(--cs-pointeur-rond);
   background: currentColor;
+  transition: opacity 150ms ease;
 }
+/* Sous un curseur a libelle (« Decouvrir », « Fermer »), le rond s'efface :
+   il ne reste que le cercle anime et le mot. */
+.cs-pointeur.a-libelle .cs-pointeur__rond { opacity: 0; }
 /* Le cercle part de la taille du rond et grandit : on anime sa taille plutot
    qu'une echelle, pour que le contour garde 1 px du debut a la fin. */
 .cs-pointeur__cercle {

@@ -9,7 +9,8 @@
    au tactile, ou si ce script ne demarre pas, rien ne change.
 
    La ou un curseur a libelle est affiche (« Decouvrir », « Fermer »), il porte
-   deja son propre cercle : le rond reste, le cercle de survol ne s'ajoute pas. */
+   deja son propre cercle anime : le rond s'efface et le cercle de survol ne
+   s'ajoute pas. */
 (function () {
   var P = CS.config.pointeur;
   if (!P || !P.actif) return;
@@ -26,9 +27,10 @@
     var racine = document.documentElement, x = -100, y = -100, vu = false;
 
     function evaluer(cible) {
-      var dessus = !!(cible && cible.closest && cible.closest(P.survol)) &&
-                   !document.querySelector('.cs-curseur.is-visible');
-      el.classList.toggle('est-survol', dessus);
+      /* un curseur a libelle est affiche : il prend toute la place, le rond s'efface */
+      var libelle = !!document.querySelector('.cs-curseur.is-visible');
+      el.classList.toggle('a-libelle', libelle);
+      el.classList.toggle('est-survol', !libelle && !!(cible && cible.closest && cible.closest(P.survol)));
     }
 
     document.addEventListener('pointermove', function (e) {

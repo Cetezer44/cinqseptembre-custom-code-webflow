@@ -23,8 +23,15 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
   if (src) {
     projets = Array.prototype.map.call(src.querySelectorAll(C.item), function (el) {
       var img = el.querySelector('img');
+      /* Adresse du projet : le lien Webflow s'il est relie a la page du projet ;
+         a defaut (lien vide, rendu « # »), on la reconstruit a partir de
+         l'attribut data-slug, lie au champ Slug du CMS. */
+      var href = el.getAttribute('href') || '';
+      if (!href || href === '#') {
+        href = el.dataset.href || (el.dataset.slug ? '/projets/' + el.dataset.slug : '#');
+      }
       return {
-        href: el.getAttribute('href') || el.dataset.href || '#',
+        href: href,
         src: img ? (img.currentSrc || img.src) : '',
         srcset: img ? img.getAttribute('srcset') : null,
         alt: img ? (img.getAttribute('alt') || '') : '',
