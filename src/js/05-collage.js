@@ -49,6 +49,13 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
   cadre.setAttribute('aria-hidden', 'true');
   Array.prototype.forEach.call(ctx.conteneur.querySelectorAll('.canvas-zoom'), function (e) { e.style.display = 'none'; });
 
+  /* Page ou seule la liste des projets est utile (vue liste de la page
+     Projets) : on la met a disposition et on ne construit pas la mosaique. */
+  if (C.donneesSeules && C.donneesSeules.indexOf(ctx.page) !== -1) {
+    CS.collage.projets = projets;
+    return;
+  }
+
   /* ---- Construction d'une repetition du motif ---- */
   function construireMotif(rang) {
     var m = document.createElement('div');

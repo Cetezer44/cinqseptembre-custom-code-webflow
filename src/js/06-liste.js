@@ -1,8 +1,9 @@
-/* ===== Page Projets : vue liste et bascule grille / liste =====
-   La vue liste est une bande horizontale de grandes cartes, en defilement
-   infini, alimentee par les memes projets que la grille (lus une seule fois
-   par le moteur de collage, declare juste avant). Un bouton fixe a droite
-   passe d'une vue a l'autre.
+/* ===== Page Projets : vue liste =====
+   La page Projets est une bande horizontale de grandes cartes, en defilement
+   infini, alimentee par la liste CMS de la page (lue par le moteur de
+   collage, declare juste avant). La vue grille et le bouton pour passer de
+   l'une a l'autre existent toujours dans le code, mais sont desactives :
+   CS.config.liste.bascule et CS.config.collage.donneesSeules (01-core.js).
 
    Les cartes sont posees une a une par transform : la bande n'a pas de largeur
    reelle, chaque carte reboucle de l'autre cote quand elle sort de l'ecran.
@@ -21,6 +22,7 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
 
   /* ---- Memoire de la vue (le temps de la session) ---- */
   function lireVue() {
+    if (!L.bascule) return 'liste';             // une seule mise en page : la liste
     if (L.memoriser && CS.parHistorique) {
       try { var v = sessionStorage.getItem(CLE); if (v === 'grille' || v === 'liste') return v; } catch (e) {}
     }
@@ -136,8 +138,10 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
     if (grille) { grille.inert = (v !== 'grille'); grille.setAttribute('aria-hidden', v !== 'grille'); }
     racine.inert = (v !== 'liste');
     racine.setAttribute('aria-hidden', v !== 'liste');
-    bouton.textContent = v === 'grille' ? L.libelles.versListe : L.libelles.versGrille;
-    if (CS.lettres) CS.lettres(bouton);       // le texte vient de changer : on redecoupe
+    if (bouton) {
+      bouton.textContent = v === 'grille' ? L.libelles.versListe : L.libelles.versGrille;
+      if (CS.lettres) CS.lettres(bouton);     // le texte vient de changer : on redecoupe
+    }
     if (curseur) curseur.classList.remove('is-visible');
     if (v === 'liste' && !immediat) entreeCartes();
   }
@@ -147,15 +151,19 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   racine.className = 'cs-liste';
   ctx.conteneur.appendChild(racine);
 
-  bouton = document.createElement('button');
-  bouton.type = 'button';
-  bouton.className = 'cs-vue-bascule';
-  ctx.ecoute(bouton, 'click', function () {
-    var v = vue === 'grille' ? 'liste' : 'grille';
-    retenirVue(v);
-    appliquer(v, false);
-  });
-  ctx.conteneur.appendChild(bouton);
+  /* Bouton « Vue grille / Vue liste » : seulement si la bascule est activee
+     (CS.config.liste.bascule). Sans lui, la page reste en vue liste. */
+  if (L.bascule) {
+    bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'cs-vue-bascule';
+    ctx.ecoute(bouton, 'click', function () {
+      var v = vue === 'grille' ? 'liste' : 'grille';
+      retenirVue(v);
+      appliquer(v, false);
+    });
+    ctx.conteneur.appendChild(bouton);
+  }
 
   ctx.aLaSortie(function () {
     vivant = false;

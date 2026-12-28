@@ -47,6 +47,9 @@ CS.config = {
      l'ecran : le JS les convertit en pourcentages. */
   collage: {
     pages: ['accueil', 'projets'],
+    /* Pages ou le moteur ne fait que lire la liste CMS, sans construire la
+       mosaique : la page Projets n'affiche que la vue liste (06-liste.js). */
+    donneesSeules: ['projets'],
     conteneur: '.cs-collage',      // cree si absent
     /* Le moteur lit la Collection List deja presente sur la page d'accueil
        (ancienne mosaique). Rien a recreer dans le Designer : il suffit que la
@@ -121,7 +124,8 @@ CS.config = {
      de l'ecran. Mesures reprises de la maquette (cadre de 1440 x 1024). */
   liste: {
     pages: ['projets'],
-    vueParDefaut: 'liste',         // vue a l'arrivee par un lien : 'grille' ou 'liste'
+    bascule: false,                // false = pas de bouton « Vue grille » : la page reste en vue liste
+    vueParDefaut: 'liste',         // vue a l'arrivee par un lien : 'grille' ou 'liste' (si bascule)
     memoriser: true,               // en revenant par « precedent », on retrouve la vue qu'on avait quittee
     carte: { w: 436, h: 628 },     // proportions d'une carte
     partHauteur: 0.6133,           // 628 / 1024 : hauteur de carte / hauteur d'ecran
@@ -819,6 +823,13 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
   cadre.setAttribute('aria-hidden', 'true');
   Array.prototype.forEach.call(ctx.conteneur.querySelectorAll('.canvas-zoom'), function (e) { e.style.display = 'none'; });
 
+  /* Page ou seule la liste des projets est utile (vue liste de la page
+     Projets) : on la met a disposition et on ne construit pas la mosaique. */
+  if (C.donneesSeules && C.donneesSeules.indexOf(ctx.page) !== -1) {
+    CS.collage.projets = projets;
+    return;
+  }
+
   /* ---- Construction d'une repetition du motif ---- */
   function construireMotif(rang) {
     var m = document.createElement('div');
@@ -1124,11 +1135,12 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
 });
 
 /* ---------- 06-liste.js ---------- */
-/* ===== Page Projets : vue liste et bascule grille / liste =====
-   La vue liste est une bande horizontale de grandes cartes, en defilement
-   infini, alimentee par les memes projets que la grille (lus une seule fois
-   par le moteur de collage, declare juste avant). Un bouton fixe a droite
-   passe d'une vue a l'autre.
+/* ===== Page Projets : vue liste =====
+   La page Projets est une bande horizontale de grandes cartes, en defilement
+   infini, alimentee par la liste CMS de la page (lue par le moteur de
+   collage, declare juste avant). La vue grille et le bouton pour passer de
+   l'une a l'autre existent toujours dans le code, mais sont desactives :
+   CS.config.liste.bascule et CS.config.collage.donneesSeules (01-core.js).
 
    Les cartes sont posees une a une par transform : la bande n'a pas de largeur
    reelle, chaque carte reboucle de l'autre cote quand elle sort de l'ecran.
@@ -1147,6 +1159,7 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
 
   /* ---- Memoire de la vue (le temps de la session) ---- */
   function lireVue() {
+    if (!L.bascule) return 'liste';             // une seule mise en page : la liste
     if (L.memoriser && CS.parHistorique) {
       try { var v = sessionStorage.getItem(CLE); if (v === 'grille' || v === 'liste') return v; } catch (e) {}
     }
@@ -1262,8 +1275,10 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
     if (grille) { grille.inert = (v !== 'grille'); grille.setAttribute('aria-hidden', v !== 'grille'); }
     racine.inert = (v !== 'liste');
     racine.setAttribute('aria-hidden', v !== 'liste');
-    bouton.textContent = v === 'grille' ? L.libelles.versListe : L.libelles.versGrille;
-    if (CS.lettres) CS.lettres(bouton);       // le texte vient de changer : on redecoupe
+    if (bouton) {
+      bouton.textContent = v === 'grille' ? L.libelles.versListe : L.libelles.versGrille;
+      if (CS.lettres) CS.lettres(bouton);     // le texte vient de changer : on redecoupe
+    }
     if (curseur) curseur.classList.remove('is-visible');
     if (v === 'liste' && !immediat) entreeCartes();
   }
@@ -1273,15 +1288,19 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   racine.className = 'cs-liste';
   ctx.conteneur.appendChild(racine);
 
-  bouton = document.createElement('button');
-  bouton.type = 'button';
-  bouton.className = 'cs-vue-bascule';
-  ctx.ecoute(bouton, 'click', function () {
-    var v = vue === 'grille' ? 'liste' : 'grille';
-    retenirVue(v);
-    appliquer(v, false);
-  });
-  ctx.conteneur.appendChild(bouton);
+  /* Bouton « Vue grille / Vue liste » : seulement si la bascule est activee
+     (CS.config.liste.bascule). Sans lui, la page reste en vue liste. */
+  if (L.bascule) {
+    bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'cs-vue-bascule';
+    ctx.ecoute(bouton, 'click', function () {
+      var v = vue === 'grille' ? 'liste' : 'grille';
+      retenirVue(v);
+      appliquer(v, false);
+    });
+    ctx.conteneur.appendChild(bouton);
+  }
 
   ctx.aLaSortie(function () {
     vivant = false;

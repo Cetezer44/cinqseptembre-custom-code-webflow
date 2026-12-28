@@ -38,6 +38,9 @@ CS.config = {
      l'ecran : le JS les convertit en pourcentages. */
   collage: {
     pages: ['accueil', 'projets'],
+    /* Pages ou le moteur ne fait que lire la liste CMS, sans construire la
+       mosaique : la page Projets n'affiche que la vue liste (06-liste.js). */
+    donneesSeules: ['projets'],
     conteneur: '.cs-collage',      // cree si absent
     /* Le moteur lit la Collection List deja presente sur la page d'accueil
        (ancienne mosaique). Rien a recreer dans le Designer : il suffit que la
@@ -112,7 +115,8 @@ CS.config = {
      de l'ecran. Mesures reprises de la maquette (cadre de 1440 x 1024). */
   liste: {
     pages: ['projets'],
-    vueParDefaut: 'liste',         // vue a l'arrivee par un lien : 'grille' ou 'liste'
+    bascule: false,                // false = pas de bouton « Vue grille » : la page reste en vue liste
+    vueParDefaut: 'liste',         // vue a l'arrivee par un lien : 'grille' ou 'liste' (si bascule)
     memoriser: true,               // en revenant par « precedent », on retrouve la vue qu'on avait quittee
     carte: { w: 436, h: 628 },     // proportions d'une carte
     partHauteur: 0.6133,           // 628 / 1024 : hauteur de carte / hauteur d'ecran
