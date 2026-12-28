@@ -2028,12 +2028,14 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
      sous un masque qui descend du haut vers le bas, l'une apres l'autre (de
      haut en bas, puis de gauche a droite). On masque le cadre et non l'image,
      pour que son fond disparaisse avec elle. En vue liste, le titre de chaque
-     projet disparait de la meme facon, en meme temps que son image. */
+     projet disparait de la meme facon, en meme temps que son image. Depuis une
+     page projet (clic sur « Projet suivant »), ce sont l'image et le nom du
+     projet suivant qui sortent ainsi. */
   function sortirImages(page) {
     if (CS.reduit() || !page.animate) return Promise.resolve();
     if (CS.collage && CS.collage.figer) CS.collage.figer();
     var M = T.masque, vw = window.innerWidth, vh = window.innerHeight;
-    var cadres = Array.prototype.slice.call(page.querySelectorAll('.cs-collage__case, .cs-liste__cadre'))
+    var cadres = Array.prototype.slice.call(page.querySelectorAll('.cs-collage__case, .cs-liste__cadre, .cs-projet-suivant__image, .cs-projet-suivant__nom'))
       .map(function (el) { return { el: el, r: el.getBoundingClientRect() }; })
       .filter(function (o) {
         if (o.r.bottom <= 0 || o.r.top >= vh || o.r.right <= 0 || o.r.left >= vw || !o.r.width) return false;
