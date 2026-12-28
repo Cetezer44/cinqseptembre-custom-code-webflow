@@ -1,6 +1,6 @@
 /* ===== Collage en defilement infini =====
-   Accueil et page Projets partagent ce moteur. Il lit une liste CMS posee dans
-   Webflow, repartit les projets dans les 11 emplacements du motif de la
+   La mosaique de l'accueil. Ce moteur lit une liste CMS posee dans Webflow,
+   repartit les projets dans les 11 emplacements du motif de la
    maquette, et fait defiler ce motif sans fin.
 
    Pourquoi pas la barre de defilement du navigateur : une boucle vraiment
@@ -9,6 +9,41 @@
    piste nous-memes, ce qui permet de recycler les repetitions hors de l'ecran.
 
    Reglages : CS.config.collage (01-core.js). */
+/* Lit la liste CMS des projets posee dans la page (lien + image + nom), la
+   retire de l'affichage — elle ne sert qu'a fournir les donnees — et rend la
+   liste des projets. Partage par la mosaique (accueil) et la vue liste
+   (page Projets, 06-liste.js). */
+CS.lireProjets = function (conteneur) {
+  var C = CS.config.collage;
+  var src = conteneur.querySelector(C.source) || document.querySelector(C.source);
+  if (!src) return [];
+  var projets = Array.prototype.map.call(src.querySelectorAll(C.item), function (el) {
+    var img = el.querySelector('img');
+    /* Adresse du projet : le lien Webflow s'il est relie a la page du projet ;
+       a defaut (lien vide, rendu « # »), on la reconstruit a partir de
+       l'attribut data-slug, lie au champ Slug du CMS. */
+    var href = el.getAttribute('href') || '';
+    if (!href || href === '#') {
+      href = el.dataset.href || (el.dataset.slug ? '/projets/' + el.dataset.slug : '#');
+    }
+    return {
+      href: href,
+      src: img ? (img.currentSrc || img.src) : '',
+      srcset: img ? img.getAttribute('srcset') : null,
+      alt: img ? (img.getAttribute('alt') || '') : '',
+      nom: (el.dataset.nom || el.getAttribute('aria-label') ||
+            ((C.nom && el.querySelector(C.nom)) || {}).textContent || '').trim()
+    };
+  }).filter(function (p) { return p.src; });
+  if (!projets.length) return [];
+  /* la liste d'origine, et l'ancien cadre de mosaique s'il est encore la, sortent de l'affichage */
+  var cadre = (C.cadre && src.closest(C.cadre)) || src;
+  cadre.style.display = 'none';
+  cadre.setAttribute('aria-hidden', 'true');
+  Array.prototype.forEach.call(conteneur.querySelectorAll('.canvas-zoom'), function (e) { e.style.display = 'none'; });
+  return projets;
+};
+
 CS.module('collage', CS.config.collage.pages, function (ctx) {
   var C = CS.config.collage;
   var racine, piste, motifs = [], projets = [];
@@ -16,45 +51,8 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
   var hMotif = 0;   // hauteur d'une repetition
   var hPas = 0;     // distance entre deux repetitions = hMotif + marge de raccord
 
-  CS.collage = { actif: false, racine: null, projets: [] };
-
-  /* ---- Lecture de la liste CMS ---- */
-  var src = ctx.conteneur.querySelector(C.source) || document.querySelector(C.source);
-  if (src) {
-    projets = Array.prototype.map.call(src.querySelectorAll(C.item), function (el) {
-      var img = el.querySelector('img');
-      /* Adresse du projet : le lien Webflow s'il est relie a la page du projet ;
-         a defaut (lien vide, rendu « # »), on la reconstruit a partir de
-         l'attribut data-slug, lie au champ Slug du CMS. */
-      var href = el.getAttribute('href') || '';
-      if (!href || href === '#') {
-        href = el.dataset.href || (el.dataset.slug ? '/projets/' + el.dataset.slug : '#');
-      }
-      return {
-        href: href,
-        src: img ? (img.currentSrc || img.src) : '',
-        srcset: img ? img.getAttribute('srcset') : null,
-        alt: img ? (img.getAttribute('alt') || '') : '',
-        nom: (el.dataset.nom || el.getAttribute('aria-label') ||
-              ((C.nom && el.querySelector(C.nom)) || {}).textContent || '').trim()
-      };
-    }).filter(function (p) { return p.src; });
-  }
+  projets = CS.lireProjets(ctx.conteneur);
   if (!projets.length) return;   // pas de liste CMS : on ne fait rien
-
-  /* La liste CMS d'origine ne sert qu'a fournir les donnees : on la retire de
-     l'affichage, ainsi que l'ancien cadre de mosaique s'il est encore la. */
-  var cadre = (C.cadre && src.closest(C.cadre)) || src;
-  cadre.style.display = 'none';
-  cadre.setAttribute('aria-hidden', 'true');
-  Array.prototype.forEach.call(ctx.conteneur.querySelectorAll('.canvas-zoom'), function (e) { e.style.display = 'none'; });
-
-  /* Page ou seule la liste des projets est utile (vue liste de la page
-     Projets) : on la met a disposition et on ne construit pas la mosaique. */
-  if (C.donneesSeules && C.donneesSeules.indexOf(ctx.page) !== -1) {
-    CS.collage.projets = projets;
-    return;
-  }
 
   /* ---- Construction d'une repetition du motif ---- */
   function construireMotif(rang) {
@@ -270,7 +268,6 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
   }, true);
 
   ctx.ecoute(window, 'keydown', function (e) {
-    if (!CS.collage || !CS.collage.actif) return;
     var pas = { ArrowUp: -120, ArrowDown: 120, PageUp: -600, PageDown: 600 }[e.key];
     if (pas === undefined) return;
     e.preventDefault(); cible += pas; relancer();
@@ -350,10 +347,8 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
     ctx.conteneur.appendChild(d);
   }
 
-  /* Expose aux autres modules (vue liste de la page Projets).
-     actif = false quand une autre vue a la main : le clavier ne pilote plus la grille. */
+  /* Expose aux transitions de page */
   CS.collage = {
-    actif: true, racine: racine, projets: projets,
     /* Avant une sortie en masque (09-barba.js) : le calque WebGL se tait et
        rend la main aux <img>, que l'on peut alors masquer une a une. */
     figer: function () { entreeEnCours = true; liberer(); demanderRendu(); }

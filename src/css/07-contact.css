@@ -15,9 +15,13 @@
   transform: translateY(calc(40vh - 35px));       /* 35 px = milieu de la barre */
 }
 
-/* Le filet : discret (blanc a 22 %), il se trace de gauche a droite une fois
-   le panneau et la barre poses. */
-.cs-contact .cs-contact__filet { background-color: rgba(255, 255, 255, 0.22); }
+/* Le filet : tres discret (blanc a 14 %), 10 px sous sa place d'origine pour
+   laisser respirer la barre de navigation posee juste au-dessus. Il se trace
+   de gauche a droite une fois le panneau et la barre poses. */
+.cs-contact .cs-contact__filet {
+  background-color: rgba(255, 255, 255, 0.14);
+  margin-top: 10px;
+}
 .cs-page-contact .cs-contact__filet {
   transform-origin: left center;
   animation: cs-contact-filet 1400ms var(--cs-ease-rideau) 1050ms both;
@@ -85,8 +89,7 @@ html.cs-contact-sortie .fixed-nav { transition-delay: 380ms, 0ms; }   /* = CS.co
 @keyframes cs-contact-fondu { from { opacity: 0; } }
 
 /* Pendant le rideau, la page qui reste dessous est contenue dans son propre
-   plan : ses elements fixes a z-index eleve (logo central, bouton de vue,
-   curseur) ne peuvent plus passer par-dessus le panneau noir. isolation garde
+   plan : ses elements fixes a z-index eleve (logo central, curseur) ne peuvent plus passer par-dessus le panneau noir. isolation garde
    leurs fusions (mix-blend-mode) a l'interieur de la page, ou elles etaient. */
 .cs-sous-rideau {
   position: relative;

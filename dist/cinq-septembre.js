@@ -41,15 +41,12 @@ CS.config = {
 
 
 
-  /* ---- Collage en defilement infini (accueil + page Projets) ----
+  /* ---- Collage en defilement infini (accueil) ----
      Le motif et les 11 emplacements sont repris au pixel de la maquette
      (groupe de 1206 x 3249 px). Les coordonnees sont celles du motif, pas de
      l'ecran : le JS les convertit en pourcentages. */
   collage: {
-    pages: ['accueil', 'projets'],
-    /* Pages ou le moteur ne fait que lire la liste CMS, sans construire la
-       mosaique : la page Projets n'affiche que la vue liste (06-liste.js). */
-    donneesSeules: ['projets'],
+    pages: ['accueil'],
     conteneur: '.cs-collage',      // cree si absent
     /* Le moteur lit la Collection List deja presente sur la page d'accueil
        (ancienne mosaique). Rien a recreer dans le Designer : il suffit que la
@@ -95,7 +92,7 @@ CS.config = {
        L'intensite suit la vitesse : nulle a l'arret, pleine a vitessePleine.
        Elle monte vite et retombe lentement, pour que l'effet « s'attarde ». */
     deformation: {
-      pages: ['accueil', 'projets'], // accueil et grille des projets
+      pages: ['accueil'],
       force: 0.032,                // etirement maximal aux bords haut et bas : 3,2 % (bybang.co : 4,86 %)
       vitessePleine: 800,          // px/s
       montee: 25,                  // ms
@@ -119,14 +116,11 @@ CS.config = {
     ]
   },
 
-  /* ---- Page Projets : vue liste + bascule grille / liste ----
+  /* ---- Page Projets ----
      Bande horizontale de grandes cartes, en defilement infini, calee en bas
      de l'ecran. Mesures reprises de la maquette (cadre de 1440 x 1024). */
   liste: {
     pages: ['projets'],
-    bascule: false,                // false = pas de bouton « Vue grille » : la page reste en vue liste
-    vueParDefaut: 'liste',         // vue a l'arrivee par un lien : 'grille' ou 'liste' (si bascule)
-    memoriser: true,               // en revenant par « precedent », on retrouve la vue qu'on avait quittee
     carte: { w: 436, h: 628 },     // proportions d'une carte
     partHauteur: 0.6133,           // 628 / 1024 : hauteur de carte / hauteur d'ecran
     ecart: 10,                     // px entre deux cartes
@@ -145,7 +139,7 @@ CS.config = {
       echelleMin: 0.8,             // les cartes ne descendent jamais sous 80 %
       souplesse: 0.06              // amorti du retrecissement et du retour
     },
-    libelles: { versListe: 'Vue liste', versGrille: 'Vue grille', curseur: 'D\u00e9couvrir' }
+    libelleCurseur: 'D\u00e9couvrir'  // curseur au survol d'une image
   },
 
   /* ---- Page Contact ---- */
@@ -203,7 +197,7 @@ CS.config = {
      et rien si l'utilisateur prefere moins de mouvement. */
   flottement: {
     actif: true,
-    pages: ['accueil', 'projets', 'archives'],
+    pages: ['accueil', 'archives'],
     amplitude: 12,                 // px — decalage maximal, pointeur au bord de l'ecran
     souplesse: 0.06,               // amorti : 0,03 tres flottant, 0,15 nerveux
     profondeurs: [0.55, 1, 0.8, 0.45, 0.7, 1, 0.6, 0.9, 0.5, 0.85, 0.65]   // part de l'amplitude, image par image
@@ -216,9 +210,9 @@ CS.config = {
      jumelle est dessinee par la CSS, elle n'existe pas dans la page. */
   lettres: {
     actif: true,
-    /* liens du menu, de Contact, bascule de vue ; sur la page projet : le mot
+    /* liens du menu et de Contact ; sur la page projet : le mot
        « Suivant » du slider et le nom du projet suivant (au survol de tout le lien) */
-    selecteur: '.cs-nav__lien, .cs-contact a, .cs-vue-bascule, .cp-5__suivant button > span, .cs-projet-suivant__nom',
+    selecteur: '.cs-nav__lien, .cs-contact a, .cp-5__suivant button > span, .cs-projet-suivant__nom',
     duree: 420,                    // ms — course d'une lettre
     decalage: 16                   // ms — ecart entre deux lettres
   },
@@ -252,9 +246,6 @@ CS.config = {
       dEmblee: '.cs-projet-hero, .projet-header',   // visibles des l'arrivee : ne s'effacent que par le haut
       marge: 0.15                  // part de la hauteur d'ecran a depasser pour apparaitre ou disparaitre
     },
-    blocs: '.rt-composants-photos .composant-photo',   // blocs de photos devoiles au defilement
-    seuil: 0.12,                   // part du bloc visible avant qu'il se devoile
-    decalage: 140,                 // ms — ecart entre deux images d'un meme bloc
     cadre: '.photo-slot',          // cadre des images a parallaxe
     amplitude: 0.05                // glissement : part de la hauteur du cadre, de part et d'autre
   },
@@ -322,13 +313,6 @@ CS.quellePage = function (chemin) {
   return p.replace(/^\//, '').replace(/\//g, '-') || 'autre';
 };
 CS.page = CS.quellePage(location.pathname);
-
-/* Arrive-t-on par l'historique (precedent / suivant) ou par un lien ?
-   Sert a la page Projets : un lien ouvre la vue par defaut, « precedent »
-   rend la vue qu'on avait quittee. */
-CS.parHistorique = false;
-window.addEventListener('popstate', function () { CS.parHistorique = true; });
-document.addEventListener('click', function () { CS.parHistorique = false; }, true);
 
 /* ===== Cycle de vie des pages =====
    Avec Barba, les pages se remplacent sans rechargement : un module ne peut
@@ -773,8 +757,8 @@ CS.creerDeformation = function (canvas, auChargement) {
 
 /* ---------- 05-collage.js ---------- */
 /* ===== Collage en defilement infini =====
-   Accueil et page Projets partagent ce moteur. Il lit une liste CMS posee dans
-   Webflow, repartit les projets dans les 11 emplacements du motif de la
+   La mosaique de l'accueil. Ce moteur lit une liste CMS posee dans Webflow,
+   repartit les projets dans les 11 emplacements du motif de la
    maquette, et fait defiler ce motif sans fin.
 
    Pourquoi pas la barre de defilement du navigateur : une boucle vraiment
@@ -783,6 +767,41 @@ CS.creerDeformation = function (canvas, auChargement) {
    piste nous-memes, ce qui permet de recycler les repetitions hors de l'ecran.
 
    Reglages : CS.config.collage (01-core.js). */
+/* Lit la liste CMS des projets posee dans la page (lien + image + nom), la
+   retire de l'affichage — elle ne sert qu'a fournir les donnees — et rend la
+   liste des projets. Partage par la mosaique (accueil) et la vue liste
+   (page Projets, 06-liste.js). */
+CS.lireProjets = function (conteneur) {
+  var C = CS.config.collage;
+  var src = conteneur.querySelector(C.source) || document.querySelector(C.source);
+  if (!src) return [];
+  var projets = Array.prototype.map.call(src.querySelectorAll(C.item), function (el) {
+    var img = el.querySelector('img');
+    /* Adresse du projet : le lien Webflow s'il est relie a la page du projet ;
+       a defaut (lien vide, rendu « # »), on la reconstruit a partir de
+       l'attribut data-slug, lie au champ Slug du CMS. */
+    var href = el.getAttribute('href') || '';
+    if (!href || href === '#') {
+      href = el.dataset.href || (el.dataset.slug ? '/projets/' + el.dataset.slug : '#');
+    }
+    return {
+      href: href,
+      src: img ? (img.currentSrc || img.src) : '',
+      srcset: img ? img.getAttribute('srcset') : null,
+      alt: img ? (img.getAttribute('alt') || '') : '',
+      nom: (el.dataset.nom || el.getAttribute('aria-label') ||
+            ((C.nom && el.querySelector(C.nom)) || {}).textContent || '').trim()
+    };
+  }).filter(function (p) { return p.src; });
+  if (!projets.length) return [];
+  /* la liste d'origine, et l'ancien cadre de mosaique s'il est encore la, sortent de l'affichage */
+  var cadre = (C.cadre && src.closest(C.cadre)) || src;
+  cadre.style.display = 'none';
+  cadre.setAttribute('aria-hidden', 'true');
+  Array.prototype.forEach.call(conteneur.querySelectorAll('.canvas-zoom'), function (e) { e.style.display = 'none'; });
+  return projets;
+};
+
 CS.module('collage', CS.config.collage.pages, function (ctx) {
   var C = CS.config.collage;
   var racine, piste, motifs = [], projets = [];
@@ -790,45 +809,8 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
   var hMotif = 0;   // hauteur d'une repetition
   var hPas = 0;     // distance entre deux repetitions = hMotif + marge de raccord
 
-  CS.collage = { actif: false, racine: null, projets: [] };
-
-  /* ---- Lecture de la liste CMS ---- */
-  var src = ctx.conteneur.querySelector(C.source) || document.querySelector(C.source);
-  if (src) {
-    projets = Array.prototype.map.call(src.querySelectorAll(C.item), function (el) {
-      var img = el.querySelector('img');
-      /* Adresse du projet : le lien Webflow s'il est relie a la page du projet ;
-         a defaut (lien vide, rendu « # »), on la reconstruit a partir de
-         l'attribut data-slug, lie au champ Slug du CMS. */
-      var href = el.getAttribute('href') || '';
-      if (!href || href === '#') {
-        href = el.dataset.href || (el.dataset.slug ? '/projets/' + el.dataset.slug : '#');
-      }
-      return {
-        href: href,
-        src: img ? (img.currentSrc || img.src) : '',
-        srcset: img ? img.getAttribute('srcset') : null,
-        alt: img ? (img.getAttribute('alt') || '') : '',
-        nom: (el.dataset.nom || el.getAttribute('aria-label') ||
-              ((C.nom && el.querySelector(C.nom)) || {}).textContent || '').trim()
-      };
-    }).filter(function (p) { return p.src; });
-  }
+  projets = CS.lireProjets(ctx.conteneur);
   if (!projets.length) return;   // pas de liste CMS : on ne fait rien
-
-  /* La liste CMS d'origine ne sert qu'a fournir les donnees : on la retire de
-     l'affichage, ainsi que l'ancien cadre de mosaique s'il est encore la. */
-  var cadre = (C.cadre && src.closest(C.cadre)) || src;
-  cadre.style.display = 'none';
-  cadre.setAttribute('aria-hidden', 'true');
-  Array.prototype.forEach.call(ctx.conteneur.querySelectorAll('.canvas-zoom'), function (e) { e.style.display = 'none'; });
-
-  /* Page ou seule la liste des projets est utile (vue liste de la page
-     Projets) : on la met a disposition et on ne construit pas la mosaique. */
-  if (C.donneesSeules && C.donneesSeules.indexOf(ctx.page) !== -1) {
-    CS.collage.projets = projets;
-    return;
-  }
 
   /* ---- Construction d'une repetition du motif ---- */
   function construireMotif(rang) {
@@ -1044,7 +1026,6 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
   }, true);
 
   ctx.ecoute(window, 'keydown', function (e) {
-    if (!CS.collage || !CS.collage.actif) return;
     var pas = { ArrowUp: -120, ArrowDown: 120, PageUp: -600, PageDown: 600 }[e.key];
     if (pas === undefined) return;
     e.preventDefault(); cible += pas; relancer();
@@ -1124,10 +1105,8 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
     ctx.conteneur.appendChild(d);
   }
 
-  /* Expose aux autres modules (vue liste de la page Projets).
-     actif = false quand une autre vue a la main : le clavier ne pilote plus la grille. */
+  /* Expose aux transitions de page */
   CS.collage = {
-    actif: true, racine: racine, projets: projets,
     /* Avant une sortie en masque (09-barba.js) : le calque WebGL se tait et
        rend la main aux <img>, que l'on peut alors masquer une a une. */
     figer: function () { entreeEnCours = true; liberer(); demanderRendu(); }
@@ -1135,12 +1114,10 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
 });
 
 /* ---------- 06-liste.js ---------- */
-/* ===== Page Projets : vue liste =====
-   La page Projets est une bande horizontale de grandes cartes, en defilement
-   infini, alimentee par la liste CMS de la page (lue par le moteur de
-   collage, declare juste avant). La vue grille et le bouton pour passer de
-   l'une a l'autre existent toujours dans le code, mais sont desactives :
-   CS.config.liste.bascule et CS.config.collage.donneesSeules (01-core.js).
+/* ===== Page Projets : bande de cartes =====
+   La page Projets est une bande horizontale de grandes cartes (image + nom),
+   en defilement infini, alimentee par la liste CMS de la page
+   (CS.lireProjets, 05-collage.js).
 
    Les cartes sont posees une a une par transform : la bande n'a pas de largeur
    reelle, chaque carte reboucle de l'autre cote quand elle sort de l'ecran.
@@ -1148,27 +1125,12 @@ CS.module('collage', CS.config.collage.pages, function (ctx) {
    Reglages : CS.config.liste (01-core.js). */
 CS.module('liste', CS.config.liste.pages, function (ctx) {
   var L = CS.config.liste;
-  var projets = (CS.collage && CS.collage.projets) || [];
+  var projets = CS.lireProjets(ctx.conteneur);
   if (!projets.length) return;
 
-  var racine, cartes = [], bouton, curseur;
+  var racine, cartes = [], curseur;
   var cible = 0, courant = 0, anime = false, vivant = true;
   var largeur = 0, pas = 0, total = 0;
-  var vue = 'grille';
-  var CLE = 'cs-vue-projets';
-
-  /* ---- Memoire de la vue (le temps de la session) ---- */
-  function lireVue() {
-    if (!L.bascule) return 'liste';             // une seule mise en page : la liste
-    if (L.memoriser && CS.parHistorique) {
-      try { var v = sessionStorage.getItem(CLE); if (v === 'grille' || v === 'liste') return v; } catch (e) {}
-    }
-    return L.vueParDefaut === 'liste' ? 'liste' : 'grille';
-  }
-  function retenirVue(v) {
-    if (!L.memoriser) return;
-    try { sessionStorage.setItem(CLE, v); } catch (e) {}
-  }
 
   /* ---- Construction ---- */
   function creerCarte(p) {
@@ -1177,10 +1139,10 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
     a.href = p.href;
     a.draggable = false;
     a.innerHTML =
-      '<span class="cs-liste__int"><span class="cs-liste__echelle">' +
+      '<span class="cs-liste__echelle">' +
         '<span class="cs-liste__nom"></span>' +
         '<span class="cs-liste__cadre"><img class="cs-liste__img" alt="" loading="lazy" draggable="false"></span>' +
-      '</span></span>';
+      '</span>';
     a.querySelector('.cs-liste__nom').textContent = p.nom;
     var img = a.querySelector('img');
     img.src = p.src;
@@ -1253,34 +1215,16 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   }
   function relancer() { if (!anime) { anime = true; requestAnimationFrame(boucle); } }
 
-  /* ---- Bascule ---- */
+  /* ---- Entree : chaque image et son titre se devoilent en masque
+     (06-liste.css), de gauche a droite, sur les seules cartes visibles ---- */
   function entreeCartes() {
     if (CS.reduit()) return;
-    /* Chaque image et son titre se devoilent en masque (06-liste.css) ; le
-       decalage va de gauche a droite, sur les seules cartes visibles */
     var visibles = cartes.filter(function (c) { return c._x < window.innerWidth && c._x + largeur > 0; })
                          .sort(function (a, b) { return a._x - b._x; });
-    cartes.forEach(function (c) { c.style.removeProperty('--cs-i'); });
     visibles.forEach(function (c, i) { c.style.setProperty('--cs-i', i); });
     racine.dataset.etat = 'avant';
     void racine.offsetWidth;            // fige l'etat de depart avant de lancer la transition
     racine.dataset.etat = 'entree';
-  }
-
-  function appliquer(v, immediat) {
-    vue = v;
-    var grille = CS.collage && CS.collage.racine;
-    document.documentElement.setAttribute('data-cs-vue', v);
-    if (CS.collage) CS.collage.actif = (v === 'grille');
-    if (grille) { grille.inert = (v !== 'grille'); grille.setAttribute('aria-hidden', v !== 'grille'); }
-    racine.inert = (v !== 'liste');
-    racine.setAttribute('aria-hidden', v !== 'liste');
-    if (bouton) {
-      bouton.textContent = v === 'grille' ? L.libelles.versListe : L.libelles.versGrille;
-      if (CS.lettres) CS.lettres(bouton);     // le texte vient de changer : on redecoupe
-    }
-    if (curseur) curseur.classList.remove('is-visible');
-    if (v === 'liste' && !immediat) entreeCartes();
   }
 
   /* ---- Mise en place ---- */
@@ -1288,25 +1232,10 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   racine.className = 'cs-liste';
   ctx.conteneur.appendChild(racine);
 
-  /* Bouton « Vue grille / Vue liste » : seulement si la bascule est activee
-     (CS.config.liste.bascule). Sans lui, la page reste en vue liste. */
-  if (L.bascule) {
-    bouton = document.createElement('button');
-    bouton.type = 'button';
-    bouton.className = 'cs-vue-bascule';
-    ctx.ecoute(bouton, 'click', function () {
-      var v = vue === 'grille' ? 'liste' : 'grille';
-      retenirVue(v);
-      appliquer(v, false);
-    });
-    ctx.conteneur.appendChild(bouton);
-  }
-
   /* le defilement est pris en charge ici (molette, glisser) : la page elle-meme ne defile pas */
   document.documentElement.classList.add('cs-sans-defilement');
   ctx.aLaSortie(function () {
     vivant = false;
-    document.documentElement.removeAttribute('data-cs-vue');
     document.documentElement.classList.remove('cs-sans-defilement');
   });
 
@@ -1345,7 +1274,6 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   ctx.ecoute(racine, 'dragstart', function (e) { e.preventDefault(); });
 
   ctx.ecoute(window, 'keydown', function (e) {
-    if (vue !== 'liste') return;
     var d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1, PageUp: -3, PageDown: 3 }[e.key];
     if (d === undefined) return;
     e.preventDefault(); cible += d * pas; relancer();
@@ -1357,13 +1285,11 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   }, { passive: true });
 
   /* ---- Curseur « Decouvrir » ---- */
-  curseur = CS.curseur(ctx, racine, L.libelles.curseur, 'rond', function (e) {
+  curseur = CS.curseur(ctx, racine, L.libelleCurseur, 'rond', function (e) {
     return e.target.closest && e.target.closest('.cs-liste__cadre') && !racine.classList.contains('is-tire');
   });
 
-  appliquer(lireVue(), true);
-  /* a l'arrivee sur la page en vue liste : meme entree en masque qu'a la bascule */
-  if (vue === 'liste') entreeCartes();
+  entreeCartes();
 });
 
 /* ---------- 07-contact.js ---------- */
@@ -1988,29 +1914,6 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
     suivant.classList.add('a-curseur');
   }
 
-  /* ---- 2. Blocs de photos : devoiles quand ils entrent a l'ecran ---- */
-  var blocs = Array.prototype.slice.call(page.querySelectorAll(P.blocs));
-  if (blocs.length && 'IntersectionObserver' in window) {
-    var obs = new IntersectionObserver(function (entrees) {
-      entrees.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        /* decalage entre les images d'un meme bloc, dans l'ordre de lecture */
-        var enfants = Array.prototype.slice.call(e.target.children);
-        enfants.sort(function (a, b) {
-          var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-          return (ra.top - rb.top) || (ra.left - rb.left);
-        });
-        enfants.forEach(function (k, i) { k.style.setProperty('--cs-d', (i * P.decalage) + 'ms'); });
-        e.target.classList.add('est-devoile');
-        obs.unobserve(e.target);
-      });
-    }, { threshold: P.seuil });
-    blocs.forEach(function (b) { obs.observe(b); });
-    ctx.aLaSortie(function () { obs.disconnect(); });
-  } else {
-    blocs.forEach(function (b) { b.classList.add('est-devoile'); });
-  }
-
   /* ---- 3. Glissement des images dans leur cadre ----
      Le cadre ne bouge pas ; l'image, legerement agrandie, se deplace dedans
      selon la position du cadre a l'ecran. */
@@ -2076,17 +1979,6 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
        et « finished » n'arriverait jamais — la navigation ne doit pas en dependre. */
     return Promise.race([a.finished.catch(function () {}), CS.attendre(d + 150)])
       .then(function () { el.style.opacity = vers; a.cancel(); });
-  }
-
-  /* Rideau : le panneau se devoile ou se referme par le haut. clip-path ne
-     touche ni a la mise en page ni au contenu, qui reste immobile dessous. */
-  var FERME = 'inset(0 0 100% 0)', OUVERT = 'inset(0 0 0% 0)';
-  function rideau(el, de, vers) {
-    if (CS.reduit() || !el.animate) return fondre(el, de === FERME ? 0 : 1, vers === FERME ? 0 : 1, 150);
-    var a = el.animate([{ clipPath: de }, { clipPath: vers }],
-      { duration: T.rideau, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
-    return Promise.race([a.finished.catch(function () {}), CS.attendre(T.rideau + 150)])
-      .then(function () { el.style.clipPath = vers === OUVERT ? '' : vers; a.cancel(); });
   }
 
   /* Panneau de Contact : il descend du haut de l'ecran a l'ouverture et y

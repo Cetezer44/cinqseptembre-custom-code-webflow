@@ -61,23 +61,14 @@
   transition-timing-function: var(--cs-ease-out);
 }
 
-/* ---- Description et blocs de photos du Rich Text ---- */
+/* ---- Description ---- */
 .cs-projet-anime .projet-description { animation: cs-projet-monte 1100ms var(--cs-ease-out) 1900ms both; }
 @keyframes cs-projet-monte { from { opacity: 0; transform: translateY(18px); } }
-
-/* le masque s'ouvre de haut en bas, image par image (--cs-d pose par le JS) */
-.cs-projet-anime .rt-composants-photos .composant-photo > * {
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 1100ms var(--cs-ease-in-out) var(--cs-d, 0ms);
-}
-.cs-projet-anime .rt-composants-photos .composant-photo.est-devoile > * { clip-path: inset(0 0 0 0); }
 
 /* ---- Sections en fondu au defilement (classes posees par 08b-projet.js) ----
    Transition a courbe douce, jamais pilotee par la position du defilement. */
 .cs-fondu { opacity: 0; transition: opacity 1200ms cubic-bezier(.45, 0, .15, 1); }
 .cs-fondu.est-visible { opacity: 1; }
-/* les blocs de photos apparaissent en fondu : leur masque image par image est neutralise */
-.cs-projet-anime .rt-composants-photos .cs-fondu > * { clip-path: none; }
 
 /* ---- Projet suivant (bas de page) ----
    Quand la section apparait (est-visible, pose avec le fondu) : l'image zoome

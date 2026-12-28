@@ -1,9 +1,7 @@
-/* ===== Page Projets : vue liste =====
-   La page Projets est une bande horizontale de grandes cartes, en defilement
-   infini, alimentee par la liste CMS de la page (lue par le moteur de
-   collage, declare juste avant). La vue grille et le bouton pour passer de
-   l'une a l'autre existent toujours dans le code, mais sont desactives :
-   CS.config.liste.bascule et CS.config.collage.donneesSeules (01-core.js).
+/* ===== Page Projets : bande de cartes =====
+   La page Projets est une bande horizontale de grandes cartes (image + nom),
+   en defilement infini, alimentee par la liste CMS de la page
+   (CS.lireProjets, 05-collage.js).
 
    Les cartes sont posees une a une par transform : la bande n'a pas de largeur
    reelle, chaque carte reboucle de l'autre cote quand elle sort de l'ecran.
@@ -11,27 +9,12 @@
    Reglages : CS.config.liste (01-core.js). */
 CS.module('liste', CS.config.liste.pages, function (ctx) {
   var L = CS.config.liste;
-  var projets = (CS.collage && CS.collage.projets) || [];
+  var projets = CS.lireProjets(ctx.conteneur);
   if (!projets.length) return;
 
-  var racine, cartes = [], bouton, curseur;
+  var racine, cartes = [], curseur;
   var cible = 0, courant = 0, anime = false, vivant = true;
   var largeur = 0, pas = 0, total = 0;
-  var vue = 'grille';
-  var CLE = 'cs-vue-projets';
-
-  /* ---- Memoire de la vue (le temps de la session) ---- */
-  function lireVue() {
-    if (!L.bascule) return 'liste';             // une seule mise en page : la liste
-    if (L.memoriser && CS.parHistorique) {
-      try { var v = sessionStorage.getItem(CLE); if (v === 'grille' || v === 'liste') return v; } catch (e) {}
-    }
-    return L.vueParDefaut === 'liste' ? 'liste' : 'grille';
-  }
-  function retenirVue(v) {
-    if (!L.memoriser) return;
-    try { sessionStorage.setItem(CLE, v); } catch (e) {}
-  }
 
   /* ---- Construction ---- */
   function creerCarte(p) {
@@ -40,10 +23,10 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
     a.href = p.href;
     a.draggable = false;
     a.innerHTML =
-      '<span class="cs-liste__int"><span class="cs-liste__echelle">' +
+      '<span class="cs-liste__echelle">' +
         '<span class="cs-liste__nom"></span>' +
         '<span class="cs-liste__cadre"><img class="cs-liste__img" alt="" loading="lazy" draggable="false"></span>' +
-      '</span></span>';
+      '</span>';
     a.querySelector('.cs-liste__nom').textContent = p.nom;
     var img = a.querySelector('img');
     img.src = p.src;
@@ -116,34 +99,16 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   }
   function relancer() { if (!anime) { anime = true; requestAnimationFrame(boucle); } }
 
-  /* ---- Bascule ---- */
+  /* ---- Entree : chaque image et son titre se devoilent en masque
+     (06-liste.css), de gauche a droite, sur les seules cartes visibles ---- */
   function entreeCartes() {
     if (CS.reduit()) return;
-    /* Chaque image et son titre se devoilent en masque (06-liste.css) ; le
-       decalage va de gauche a droite, sur les seules cartes visibles */
     var visibles = cartes.filter(function (c) { return c._x < window.innerWidth && c._x + largeur > 0; })
                          .sort(function (a, b) { return a._x - b._x; });
-    cartes.forEach(function (c) { c.style.removeProperty('--cs-i'); });
     visibles.forEach(function (c, i) { c.style.setProperty('--cs-i', i); });
     racine.dataset.etat = 'avant';
     void racine.offsetWidth;            // fige l'etat de depart avant de lancer la transition
     racine.dataset.etat = 'entree';
-  }
-
-  function appliquer(v, immediat) {
-    vue = v;
-    var grille = CS.collage && CS.collage.racine;
-    document.documentElement.setAttribute('data-cs-vue', v);
-    if (CS.collage) CS.collage.actif = (v === 'grille');
-    if (grille) { grille.inert = (v !== 'grille'); grille.setAttribute('aria-hidden', v !== 'grille'); }
-    racine.inert = (v !== 'liste');
-    racine.setAttribute('aria-hidden', v !== 'liste');
-    if (bouton) {
-      bouton.textContent = v === 'grille' ? L.libelles.versListe : L.libelles.versGrille;
-      if (CS.lettres) CS.lettres(bouton);     // le texte vient de changer : on redecoupe
-    }
-    if (curseur) curseur.classList.remove('is-visible');
-    if (v === 'liste' && !immediat) entreeCartes();
   }
 
   /* ---- Mise en place ---- */
@@ -151,25 +116,10 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   racine.className = 'cs-liste';
   ctx.conteneur.appendChild(racine);
 
-  /* Bouton « Vue grille / Vue liste » : seulement si la bascule est activee
-     (CS.config.liste.bascule). Sans lui, la page reste en vue liste. */
-  if (L.bascule) {
-    bouton = document.createElement('button');
-    bouton.type = 'button';
-    bouton.className = 'cs-vue-bascule';
-    ctx.ecoute(bouton, 'click', function () {
-      var v = vue === 'grille' ? 'liste' : 'grille';
-      retenirVue(v);
-      appliquer(v, false);
-    });
-    ctx.conteneur.appendChild(bouton);
-  }
-
   /* le defilement est pris en charge ici (molette, glisser) : la page elle-meme ne defile pas */
   document.documentElement.classList.add('cs-sans-defilement');
   ctx.aLaSortie(function () {
     vivant = false;
-    document.documentElement.removeAttribute('data-cs-vue');
     document.documentElement.classList.remove('cs-sans-defilement');
   });
 
@@ -208,7 +158,6 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   ctx.ecoute(racine, 'dragstart', function (e) { e.preventDefault(); });
 
   ctx.ecoute(window, 'keydown', function (e) {
-    if (vue !== 'liste') return;
     var d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1, PageUp: -3, PageDown: 3 }[e.key];
     if (d === undefined) return;
     e.preventDefault(); cible += d * pas; relancer();
@@ -220,11 +169,9 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   }, { passive: true });
 
   /* ---- Curseur « Decouvrir » ---- */
-  curseur = CS.curseur(ctx, racine, L.libelles.curseur, 'rond', function (e) {
+  curseur = CS.curseur(ctx, racine, L.libelleCurseur, 'rond', function (e) {
     return e.target.closest && e.target.closest('.cs-liste__cadre') && !racine.classList.contains('is-tire');
   });
 
-  appliquer(lireVue(), true);
-  /* a l'arrivee sur la page en vue liste : meme entree en masque qu'a la bascule */
-  if (vue === 'liste') entreeCartes();
+  entreeCartes();
 });

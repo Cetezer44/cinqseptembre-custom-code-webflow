@@ -1,21 +1,6 @@
-/* ===== Page Projets : vue liste et bascule grille / liste =====
-   html[data-cs-vue] porte la vue en cours. La vue inactive reste dans le DOM
-   (les images sont deja chargees quand on bascule) mais elle est invisible,
-   inerte, et ne recoit plus aucun evenement. */
-
-/* ---- Fondu entre les deux vues ---- */
-.cs-page-projets .cs-collage,
-.cs-liste {
-  transition: opacity 250ms var(--cs-ease-out), visibility 0s linear 0s;
-}
-html[data-cs-vue="liste"] .cs-collage,
-html[data-cs-vue="grille"] .cs-liste,
-html:not([data-cs-vue]) .cs-liste {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 250ms var(--cs-ease-out), visibility 0s linear 250ms;
-}
+/* ===== Page Projets : bande de cartes =====
+   Structure creee par 06-liste.js. Ce fichier porte aussi le curseur a
+   libelle (.cs-curseur), partage par plusieurs pages. */
 
 /* ---- Bande de cartes ---- */
 .cs-liste {
@@ -40,10 +25,9 @@ html:not([data-cs-vue]) .cs-liste {
   will-change: transform;
   -webkit-user-drag: none;
 }
-.cs-liste__int { display: block; }
 /* Dezoom au defilement : l'echelle est posee ici par le JS, autour du centre
-   de la carte. Trois niveaux, un par mouvement, pour qu'aucun ne partage sa
-   propriete transform : la carte (position), __int (entree), __echelle (dezoom). */
+   de la carte. Deux niveaux, un par mouvement, pour qu'aucun ne partage sa
+   propriete transform : la carte (position), __echelle (dezoom). */
 .cs-liste__echelle {
   display: block;
   transform-origin: 50% 50%;
@@ -82,7 +66,7 @@ html:not([data-cs-vue]) .cs-liste {
   .cs-liste__carte:hover .cs-liste__img { transform: scale(1.03); }
 }
 
-/* Entree des cartes, a l'arrivee sur la page et a l'ouverture de la vue :
+/* Entree des cartes, a l'arrivee sur la page :
    chaque image et son titre se devoilent en masque, de haut en bas, l'une
    apres l'autre de gauche a droite (--cs-i, rang de la carte, pose par le JS).
    Le masque est sur le cadre et sur le titre : il ne touche a aucun transform. */
@@ -95,29 +79,6 @@ html:not([data-cs-vue]) .cs-liste {
 }
 .cs-liste[data-etat="entree"] .cs-liste__img { animation: cs-liste-pose 1500ms var(--cs-ease-out) calc(var(--cs-i, 0) * 160ms) backwards; }
 @keyframes cs-liste-pose { from { transform: scale(1.1); } }
-
-/* ---- Bouton de bascule, fixe, centre sous la navigation ----
-   Maquette : a 185 px du haut sur un cadre de 1024 px de haut. */
-.cs-vue-bascule {
-  position: fixed;
-  top: 18.07vh;
-  left: 50%;
-  transform: translate(-50%, -12px);   /* -12px : le padding ne decale pas le texte */
-  z-index: 900;
-  margin: 0;
-  padding: 12px;                  /* zone de clic plus large que le texte */
-  border: 0;
-  background: none;
-  color: #fff;
-  mix-blend-mode: difference;
-  font: inherit;
-  font-size: 12px;
-  line-height: 16px;
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.cs-vue-bascule:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
 
 /* ---- Curseur « Decouvrir » ----
    L'element suit le pointeur (transform pose par le JS) ; l'apparition est

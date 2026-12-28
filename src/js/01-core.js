@@ -32,15 +32,12 @@ CS.config = {
 
 
 
-  /* ---- Collage en defilement infini (accueil + page Projets) ----
+  /* ---- Collage en defilement infini (accueil) ----
      Le motif et les 11 emplacements sont repris au pixel de la maquette
      (groupe de 1206 x 3249 px). Les coordonnees sont celles du motif, pas de
      l'ecran : le JS les convertit en pourcentages. */
   collage: {
-    pages: ['accueil', 'projets'],
-    /* Pages ou le moteur ne fait que lire la liste CMS, sans construire la
-       mosaique : la page Projets n'affiche que la vue liste (06-liste.js). */
-    donneesSeules: ['projets'],
+    pages: ['accueil'],
     conteneur: '.cs-collage',      // cree si absent
     /* Le moteur lit la Collection List deja presente sur la page d'accueil
        (ancienne mosaique). Rien a recreer dans le Designer : il suffit que la
@@ -86,7 +83,7 @@ CS.config = {
        L'intensite suit la vitesse : nulle a l'arret, pleine a vitessePleine.
        Elle monte vite et retombe lentement, pour que l'effet « s'attarde ». */
     deformation: {
-      pages: ['accueil', 'projets'], // accueil et grille des projets
+      pages: ['accueil'],
       force: 0.032,                // etirement maximal aux bords haut et bas : 3,2 % (bybang.co : 4,86 %)
       vitessePleine: 800,          // px/s
       montee: 25,                  // ms
@@ -110,14 +107,11 @@ CS.config = {
     ]
   },
 
-  /* ---- Page Projets : vue liste + bascule grille / liste ----
+  /* ---- Page Projets ----
      Bande horizontale de grandes cartes, en defilement infini, calee en bas
      de l'ecran. Mesures reprises de la maquette (cadre de 1440 x 1024). */
   liste: {
     pages: ['projets'],
-    bascule: false,                // false = pas de bouton « Vue grille » : la page reste en vue liste
-    vueParDefaut: 'liste',         // vue a l'arrivee par un lien : 'grille' ou 'liste' (si bascule)
-    memoriser: true,               // en revenant par « precedent », on retrouve la vue qu'on avait quittee
     carte: { w: 436, h: 628 },     // proportions d'une carte
     partHauteur: 0.6133,           // 628 / 1024 : hauteur de carte / hauteur d'ecran
     ecart: 10,                     // px entre deux cartes
@@ -136,7 +130,7 @@ CS.config = {
       echelleMin: 0.8,             // les cartes ne descendent jamais sous 80 %
       souplesse: 0.06              // amorti du retrecissement et du retour
     },
-    libelles: { versListe: 'Vue liste', versGrille: 'Vue grille', curseur: 'D\u00e9couvrir' }
+    libelleCurseur: 'D\u00e9couvrir'  // curseur au survol d'une image
   },
 
   /* ---- Page Contact ---- */
@@ -194,7 +188,7 @@ CS.config = {
      et rien si l'utilisateur prefere moins de mouvement. */
   flottement: {
     actif: true,
-    pages: ['accueil', 'projets', 'archives'],
+    pages: ['accueil', 'archives'],
     amplitude: 12,                 // px — decalage maximal, pointeur au bord de l'ecran
     souplesse: 0.06,               // amorti : 0,03 tres flottant, 0,15 nerveux
     profondeurs: [0.55, 1, 0.8, 0.45, 0.7, 1, 0.6, 0.9, 0.5, 0.85, 0.65]   // part de l'amplitude, image par image
@@ -207,9 +201,9 @@ CS.config = {
      jumelle est dessinee par la CSS, elle n'existe pas dans la page. */
   lettres: {
     actif: true,
-    /* liens du menu, de Contact, bascule de vue ; sur la page projet : le mot
+    /* liens du menu et de Contact ; sur la page projet : le mot
        « Suivant » du slider et le nom du projet suivant (au survol de tout le lien) */
-    selecteur: '.cs-nav__lien, .cs-contact a, .cs-vue-bascule, .cp-5__suivant button > span, .cs-projet-suivant__nom',
+    selecteur: '.cs-nav__lien, .cs-contact a, .cp-5__suivant button > span, .cs-projet-suivant__nom',
     duree: 420,                    // ms — course d'une lettre
     decalage: 16                   // ms — ecart entre deux lettres
   },
@@ -243,9 +237,6 @@ CS.config = {
       dEmblee: '.cs-projet-hero, .projet-header',   // visibles des l'arrivee : ne s'effacent que par le haut
       marge: 0.15                  // part de la hauteur d'ecran a depasser pour apparaitre ou disparaitre
     },
-    blocs: '.rt-composants-photos .composant-photo',   // blocs de photos devoiles au defilement
-    seuil: 0.12,                   // part du bloc visible avant qu'il se devoile
-    decalage: 140,                 // ms — ecart entre deux images d'un meme bloc
     cadre: '.photo-slot',          // cadre des images a parallaxe
     amplitude: 0.05                // glissement : part de la hauteur du cadre, de part et d'autre
   },
@@ -313,13 +304,6 @@ CS.quellePage = function (chemin) {
   return p.replace(/^\//, '').replace(/\//g, '-') || 'autre';
 };
 CS.page = CS.quellePage(location.pathname);
-
-/* Arrive-t-on par l'historique (precedent / suivant) ou par un lien ?
-   Sert a la page Projets : un lien ouvre la vue par defaut, « precedent »
-   rend la vue qu'on avait quittee. */
-CS.parHistorique = false;
-window.addEventListener('popstate', function () { CS.parHistorique = true; });
-document.addEventListener('click', function () { CS.parHistorique = false; }, true);
 
 /* ===== Cycle de vie des pages =====
    Avec Barba, les pages se remplacent sans rechargement : un module ne peut

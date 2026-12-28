@@ -196,29 +196,6 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
     suivant.classList.add('a-curseur');
   }
 
-  /* ---- 2. Blocs de photos : devoiles quand ils entrent a l'ecran ---- */
-  var blocs = Array.prototype.slice.call(page.querySelectorAll(P.blocs));
-  if (blocs.length && 'IntersectionObserver' in window) {
-    var obs = new IntersectionObserver(function (entrees) {
-      entrees.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        /* decalage entre les images d'un meme bloc, dans l'ordre de lecture */
-        var enfants = Array.prototype.slice.call(e.target.children);
-        enfants.sort(function (a, b) {
-          var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-          return (ra.top - rb.top) || (ra.left - rb.left);
-        });
-        enfants.forEach(function (k, i) { k.style.setProperty('--cs-d', (i * P.decalage) + 'ms'); });
-        e.target.classList.add('est-devoile');
-        obs.unobserve(e.target);
-      });
-    }, { threshold: P.seuil });
-    blocs.forEach(function (b) { obs.observe(b); });
-    ctx.aLaSortie(function () { obs.disconnect(); });
-  } else {
-    blocs.forEach(function (b) { b.classList.add('est-devoile'); });
-  }
-
   /* ---- 3. Glissement des images dans leur cadre ----
      Le cadre ne bouge pas ; l'image, legerement agrandie, se deplace dedans
      selon la position du cadre a l'ecran. */

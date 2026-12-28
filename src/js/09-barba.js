@@ -33,17 +33,6 @@
       .then(function () { el.style.opacity = vers; a.cancel(); });
   }
 
-  /* Rideau : le panneau se devoile ou se referme par le haut. clip-path ne
-     touche ni a la mise en page ni au contenu, qui reste immobile dessous. */
-  var FERME = 'inset(0 0 100% 0)', OUVERT = 'inset(0 0 0% 0)';
-  function rideau(el, de, vers) {
-    if (CS.reduit() || !el.animate) return fondre(el, de === FERME ? 0 : 1, vers === FERME ? 0 : 1, 150);
-    var a = el.animate([{ clipPath: de }, { clipPath: vers }],
-      { duration: T.rideau, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
-    return Promise.race([a.finished.catch(function () {}), CS.attendre(T.rideau + 150)])
-      .then(function () { el.style.clipPath = vers === OUVERT ? '' : vers; a.cancel(); });
-  }
-
   /* Panneau de Contact : il descend du haut de l'ecran a l'ouverture et y
      remonte a la fermeture, d'un bloc (transform). Pendant ces mouvements son
      contenu n'est pas encore — ou plus — affiche : faire glisser le panneau

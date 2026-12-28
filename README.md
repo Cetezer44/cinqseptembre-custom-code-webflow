@@ -108,19 +108,22 @@ des pages listees ; tout ce qui est branche par `ctx.ecoute(...)` ou declare
 par `ctx.aLaSortie(...)` est defait au depart, et tout element ajoute dans
 `ctx.conteneur` disparait avec la page.
 
-Vers une page de projet (`/projets/...`), l'image cliquee s'envole de la
-mosaique (ou de la liste) jusqu'en haut de la page (`CS.config.transitions.vol`).
+Vers une page de projet (`/projets/...`), les images a l'ecran sortent en
+masque l'une apres l'autre (`CS.config.transitions.masque`), puis la page
+projet joue son entree : image principale, titre, textes, image d'introduction.
+Contact s'ouvre et se ferme comme un panneau noir qui glisse depuis le haut.
 Une page peut etre sortie des transitions avec `CS.config.transitions.exclure`.
 
 ## Modules
 
 | Fichier | Pages | Role |
 |---|---|---|
-| `03-deformation` | accueil, projets | Calque WebGL : images courbees en haut et en bas pendant le defilement |
+| `03-deformation` | accueil | Calque WebGL : images courbees en haut et en bas pendant le defilement |
 | `04-loader` | accueil | Loader au premier chargement de la session |
-| `05-collage` | accueil, projets | Collage vertical infini (11 emplacements) |
-| `06-liste` | projets | Vue liste horizontale + bascule grille / liste |
+| `05-collage` | accueil | Collage vertical infini (11 emplacements) ; lecture de la liste CMS des projets |
+| `06-liste` | projets | Bande horizontale de cartes (image + nom), entree en masque |
 | `07-contact` | contact | Curseur « Fermer », fermeture |
-| `08-archive` | archive | Mosaique infinie (collection Bibliotheque) + focus |
-| `08b-projet` | projet | Entree du haut de page, devoilement et glissement des photos |
+| `08-archive` | archives | Mosaique infinie + focus, entree en masque de gauche a droite |
+| `08b-projet` | projet | Entree du haut de page, fondu des sections, glissement des photos, curseur « Projet suivant » |
 | `09-barba` | toutes | Demarrage et transitions de page |
+| `10-pointeur` | toutes | Curseur rond en mode difference, cercle au survol |
