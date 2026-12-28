@@ -1978,6 +1978,21 @@ CS.module('projet', CS.config.projet.pages, function (ctx) {
         }]
       });
       CS.barbaActif = true;
+
+      /* Prechargement au survol (ou au toucher) d'un lien interne. Barba doit
+         connaitre la page d'arrivee avant de choisir sa transition : sans cela
+         la sortie attend la reponse du serveur, et le clic semble sans effet
+         pendant un instant. */
+      var precharger = function (e) {
+        var a = e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a || a._csPre) return;
+        a._csPre = true;
+        if (a.origin !== location.origin || a.pathname === location.pathname || a.target === '_blank') return;
+        if (T.exclure.some(function (r) { return r.test(a.pathname); })) return;
+        try { window.barba.prefetch(a.href); } catch (err) {}
+      };
+      document.addEventListener('pointerover', precharger, { passive: true });
+      document.addEventListener('touchstart', precharger, { passive: true });
     } catch (e) {
       if (window.console) console.error('[CS] barba', e);
     }
