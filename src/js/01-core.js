@@ -167,7 +167,7 @@ CS.config = {
       actif: true,
       duree: 1000,                 // ms — devoilement d'une tuile
       balayage: 800,               // ms — retard de la tuile la plus a droite sur la plus a gauche
-      ligne: 130                   // ms — retard d'une rangee sur celle du dessus
+      ligne: 420                   // ms — retard d'une rangee sur celle du dessus
     },
 
     souplesse: 0.1,                // lissage (molette, elan)
