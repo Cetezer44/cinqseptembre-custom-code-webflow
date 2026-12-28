@@ -60,6 +60,10 @@
     el.setAttribute('data-cs-texte', texte);
     if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', texte);
     else if (el.getAttribute('data-cs-aria') !== 'non') el.setAttribute('aria-label', texte);
+    /* texte loge dans un lien ou un bouton plus grand que lui : c'est le
+       survol de ce lien entier qui lance le mouvement */
+    var zone = el.parentElement && el.parentElement.closest('a, button');
+    if (zone) zone.classList.add('cs-lettres-zone');
     el.style.setProperty('--cs-lettres-duree', K.duree + 'ms');
     el.style.setProperty('--cs-lettres-decalage', K.decalage + 'ms');
   };

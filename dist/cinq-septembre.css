@@ -93,8 +93,10 @@ html.cs-sans-defilement, html.cs-sans-defilement body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .cs-lettres:hover .cs-l__a { transform: translateY(130%); }      /* sort par le bas */
-  .cs-lettres:hover .cs-l::after { transform: translateY(0); }     /* entre par le haut */
+  .cs-lettres:hover .cs-l__a,
+  .cs-lettres-zone:hover .cs-l__a { transform: translateY(130%); }      /* sort par le bas */
+  .cs-lettres:hover .cs-l::after,
+  .cs-lettres-zone:hover .cs-l::after { transform: translateY(0); }     /* entre par le haut */
 }
 
 @media (prefers-reduced-motion: reduce) {
