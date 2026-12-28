@@ -391,14 +391,14 @@ CS.ICONES = {
   rond:  '<circle cx="8" cy="8" r="7" stroke-opacity=".35"/>' +
          '<circle class="cs-curseur__trace" cx="8" cy="8" r="7" pathLength="1" transform="rotate(-90 8 8)"/>',
   croix: '<path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/>',
-  /* fleche longue (boite de 28 x 16) : elle apparait, glisse et s'efface en boucle */
-  fleche: '<g class="cs-curseur__fleche"><path d="M1 8h25M23.6 5.6L26 8l-2.4 2.4"/></g>'
+  /* petite fleche (boite de 14 x 16) : elle apparait, glisse et s'efface en boucle */
+  fleche: '<g class="cs-curseur__fleche"><path d="M1 8h12M10.8 5.8L13 8l-2.2 2.2"/></g>'
 };
 CS.curseur = function (ctx, zone, texte, icone, estDessus) {
   if (!CS.sourisFine()) return null;
   var c = document.createElement('div');
   c.className = 'cs-curseur cs-curseur--' + icone;
-  var boite = icone === 'fleche' ? 28 : 16;
+  var boite = icone === 'fleche' ? 14 : 16;
   c.setAttribute('aria-hidden', 'true');
   c.innerHTML =
     '<span class="cs-curseur__int">' +
