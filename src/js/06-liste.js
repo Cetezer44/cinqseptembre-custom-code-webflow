@@ -117,7 +117,8 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   /* ---- Bascule ---- */
   function entreeCartes() {
     if (CS.reduit()) return;
-    /* Decalage d'entree de gauche a droite, sur les seules cartes visibles */
+    /* Chaque image et son titre se devoilent en masque (06-liste.css) ; le
+       decalage va de gauche a droite, sur les seules cartes visibles */
     var visibles = cartes.filter(function (c) { return c._x < window.innerWidth && c._x + largeur > 0; })
                          .sort(function (a, b) { return a._x - b._x; });
     cartes.forEach(function (c) { c.style.removeProperty('--cs-i'); });
@@ -213,4 +214,6 @@ CS.module('liste', CS.config.liste.pages, function (ctx) {
   });
 
   appliquer(lireVue(), true);
+  /* a l'arrivee sur la page en vue liste : meme entree en masque qu'a la bascule */
+  if (vue === 'liste') entreeCartes();
 });

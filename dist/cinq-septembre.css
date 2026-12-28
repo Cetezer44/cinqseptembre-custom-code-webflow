@@ -401,18 +401,19 @@ html:not([data-cs-vue]) .cs-liste {
   .cs-liste__carte:hover .cs-liste__img { transform: scale(1.03); }
 }
 
-/* Entree des cartes a l'ouverture de la vue : elles montent de quelques pixels,
-   l'une apres l'autre de gauche a droite. Le transform de position est sur la
-   carte, celui d'entree sur son contenu : les deux ne se marchent pas dessus. */
-.cs-liste[data-etat="avant"] .cs-liste__int {
-  opacity: 0;
-  transform: translateY(16px);
+/* Entree des cartes, a l'arrivee sur la page et a l'ouverture de la vue :
+   chaque image et son titre se devoilent en masque, de haut en bas, l'une
+   apres l'autre de gauche a droite (--cs-i, rang de la carte, pose par le JS).
+   Le masque est sur le cadre et sur le titre : il ne touche a aucun transform. */
+.cs-liste[data-etat="avant"] .cs-liste__cadre,
+.cs-liste[data-etat="avant"] .cs-liste__nom { clip-path: inset(0 0 100% 0); }
+.cs-liste[data-etat="entree"] .cs-liste__cadre,
+.cs-liste[data-etat="entree"] .cs-liste__nom {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1100ms var(--cs-ease-in-out) calc(var(--cs-i, 0) * 160ms);
 }
-.cs-liste[data-etat="entree"] .cs-liste__int {
-  transition:
-    opacity 400ms var(--cs-ease-out) calc(var(--cs-i, 0) * 50ms),
-    transform 700ms var(--cs-ease-out) calc(var(--cs-i, 0) * 50ms);
-}
+.cs-liste[data-etat="entree"] .cs-liste__img { animation: cs-liste-pose 1500ms var(--cs-ease-out) calc(var(--cs-i, 0) * 160ms) backwards; }
+@keyframes cs-liste-pose { from { transform: scale(1.1); } }
 
 /* ---- Bouton de bascule, fixe, centre sous la navigation ----
    Maquette : a 185 px du haut sur un cadre de 1024 px de haut. */
